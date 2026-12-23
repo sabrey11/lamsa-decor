@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة | للنقاشة والديكور الداخلي</title>
+  <meta name="description" content="تطبيق متكامل لأعمال النقاشة والديكور: معرض أعمال قبل وبعد، منسّق ألوان تفاعلي، حاسبة دهان ومعجون، عروض أسعار جاهزة للواتساب، وإدارة المشاريع والأرباح." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #F8F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F0ECE4;
+      --bg-header: rgba(248, 246, 242, 0.92);
+      --border-soft: #E5DED3;
+      --border-strong: #D4CABE;
+      --ink-primary: #22201E;
+      --ink-secondary: #5B544C;
+      --ink-muted: #7C7369;
+      --accent: #B35C3E;
+      --accent-hover: #964A30;
+      --accent-soft: #F7E9E3;
+      --sage: #3D6656;
+      --sage-soft: #E6F0EC;
+      --amber: #A6732D;
+      --amber-soft: #FAF0E0;
+      --danger: #B03A2E;
+      --danger-soft: #FCEAE7;
+      --shadow-sm: 0 1px 2px rgba(34, 32, 30, 0.04), 0 6px 18px -12px rgba(34, 32, 30, 0.14);
+      --shadow-md: 0 4px 12px rgba(34, 32, 30, 0.06), 0 16px 32px -16px rgba(34, 32, 30, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", "Tahoma", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-sage {
+      background: var(--sage);
+      color: #FFFFFF;
+      transition: opacity 0.18s ease, transform 0.12s ease;
+    }
+    .btn-sage:hover { opacity: 0.92; }
+    .btn-sage:active { transform: scale(0.985); }
+
+    .btn-subtle {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-subtle:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .inp {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-primary);
+      border-radius: 0.75rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .inp:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(179, 92, 62, 0.13);
+    }
+    .inp::placeholder { color: var(--ink-muted); }
+
+    .mode-switch {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 9999px;
+      padding: 3px;
+    }
+    .mode-btn {
+      border-radius: 9999px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 4px rgba(34, 32, 30, 0.1);
+    }
+
+    .tab-pill {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .tab-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(179, 92, 62, 0.25);
+    }
+    .tab-pill-admin.active {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: rgba(61, 102, 86, 0.25);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Before / After Interactive Comparison Slider */
+    .ba-container {
+      position: relative;
+      direction: ltr;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      border-radius: 1rem;
+      aspect-ratio: 16 / 10;
+      background: var(--bg-subtle);
+    }
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .ba-layer svg, .ba-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ba-after {
+      clip-path: inset(0 0 0 var(--pos, 50%));
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos, 50%);
+      width: 3px;
+      background: #FFFFFF;
+      transform: translateX(-50%);
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+    }
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--accent);
+    }
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+      z-index: 5;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.25s ease-out both; }
+
+    /* Bottom Mobile Navigation */
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-soft);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Clean Print Styles for Quotations / Invoices */
+    @media print {
+      header, .bottom-nav, .no-print, #toastContainer, footer { display: none !important; }
+      body { background: #FFFFFF !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #printInvoiceArea {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .print-hide { display: none !important; }
+    }
+  </style>
+</head>
+<body class="pb-20 md:pb-8">
+  <!-- Header -->
+  <header class="app-header sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button type="button" id="brandBtn" class="flex items-center gap-2.5 text-start shrink-0 focus:outline-none">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="14" height="6" rx="2"></rect>
+            <path d="M17 6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-7a2 2 0 0 0-2 2v2"></path>
+            <rect x="8" y="16" width="4" height="5" rx="1"></rect>
+          </svg>
+        </span>
+        <span class="leading-tight">
+          <span id="hdrBrandName" class="block text-sm sm:text-base font-bold" style="color: var(--ink-primary);">لمسة للديكور والنقاشة</span>
+          <span id="hdrBrandSub" class="hidden sm:block text-xs" style="color: var(--ink-muted);">تشطيبات • دهانات • ديكور داخلي</span>
+        </span>
+      </button>
+
+      <!-- Dual Mode Switcher -->
+      <div class="mode-switch flex items-center gap-0.5 text-xs font-semibold shrink-0" role="tablist" aria-label="وضع التطبيق">
+        <button type="button" data-mode="customer" class="mode-btn px-3 sm:px-4 h-8 flex items-center gap-1.5">
+          <span class="hidden sm:inline">واجهة</span>
+          <span>الزبائن</span>
+        </button>
+        <button type="button" data-mode="admin" class="mode-btn px-3 sm:px-4 h-8 flex items-center gap-1.5">
+          <span class="hidden sm:inline">لوحة</span>
+          <span>الإدارة</span>
+          <span id="newRequestsDot" class="hidden w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Sub-Navigation -->
+    <div class="hidden md:block border-t" style="border-color: var(--border-soft); background: rgba(255,255,255,0.65);">
+      <div id="desktopTabs" class="max-w-6xl mx-auto px-6 h-12 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="appMain" class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-8 min-w-0"></main>
+
+  <!-- Subtle Footer (Desktop) -->
+  <footer class="hidden md:block max-w-6xl mx-auto px-6 pt-4 pb-8 border-t text-xs" style="border-color: var(--border-soft); color: var(--ink-muted);">
+    <div class="flex items-center justify-between gap-4">
+      <span id="footerBrandText">لمسة للنقاشة والديكور — جميع البيانات تُحفظ تلقائياً في جهازك.</span>
+      <span id="footerOwnerText">إدارة: صبري علي عبدالله</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40">
+    <div id="bottomNavInner" class="grid h-16 px-1"></div>
+  </nav>
+
+  <!-- Modal Container -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalBackdrop" class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+    <div id="modalCard" class="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border fade-up" style="background: var(--bg-surface); border-color: var(--border-soft);"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- Safe Storage Helpers ---------------- */
+      const mem = {};
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) {
+          return mem[key] !== undefined ? mem[key] : fallback;
+        }
+      }
+      function save(key, val) {
+        mem[key] = val;
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      /* ---------------- Utility Helpers ---------------- */
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function num(v, fallback = 0) {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function fmtMoney(amount) {
+        const cur = state.settings.currency || 'ج.س';
+        const rounded = Math.round(num(amount));
+        return `${rounded.toLocaleString('en-US')} ${cur}`;
+      }
+
+      function cleanPhone(p) {
+        return String(p || '').replace(/[^\d]/g, '');
+      }
+
+      function waUrl(phone, text) {
+        const digits = cleanPhone(phone);
+        const msg = encodeURIComponent(text || '');
+        return digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function toast(msg, tone = 'dark') {
+        const wrap = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-lg fade-up';
+        if (tone === 'error') {
+          el.style.cssText = 'background:#FCEAE7; color:#9C2F24; border:1px solid #F0C2BA;';
+        } else if (tone === 'success') {
+          el.style.cssText = 'background:#3D6656; color:#FFFFFF;';
+        } else {
+          el.style.cssText = 'background:#22201E; color:#FAF8F4;';
+        }
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function openModal(html) {
+        const root = document.getElementById('modalRoot');
+        document.getElementById('modalCard').innerHTML = html;
+        root.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modalRoot').classList.add('hidden');
+        document.getElementById('modalCard').innerHTML = '';
+      }
+
+      /* ---------------- SVG Architectural Room Generator ---------------- */
+      function renderRoomSVG({ room = 'living', main = '#EAE3D7', accent = '#B35C3E', ceiling = '#FFFFFF', trim = '#F4F1EC', beforeMode = false }) {
+        const wMain = beforeMode ? '#CFCAC2' : main;
+        const wAccent = beforeMode ? '#BFBAB2' : accent;
+        const wCeil = beforeMode ? '#DCD8D1' : ceiling;
+        const wTrim = beforeMode ? '#C2BCB3' : trim;
+
+        const crackOverlay = beforeMode ? `
+          <g opacity="0.55" stroke="#8E877E" stroke-width="1.6" fill="none">
+            <path d="M120 105 L138 148 L128 182 L145 215"/>
+            <path d="M515 110 L500 156 L518 190"/>
+            <path d="M270 155 L288 182 L276 205"/>
+          </g>
+          <g opacity="0.28" fill="#8C8378">
+            <ellipse cx="195" cy="310" rx="55" ry="22"/>
+            <ellipse cx="620" cy="295" rx="46" ry="18"/>
+            <ellipse cx="420" cy="88" rx="70" ry="14"/>
+          </g>
+          <g opacity="0.32" fill="#A0998F">
+            <rect x="310" y="200" width="42" height="32" rx="3"/>
+            <rect x="570" y="170" width="32" height="24" rx="2"/>
+          </g>
+        ` : '';
+
+        if (room === 'bedroom') {
+          return `
+            <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معاينة غرفة نوم">
+              <!-- Ceiling -->
+              <polygon points="0,0 800,0 690,72 110,72" fill="${wCeil}"/>
+              <!-- Side Walls (Main) -->
+              <polygon points="0,0 110,72 110,368 0,460" fill="${wMain}" opacity="0.93"/>
+              <polygon points="800,0 690,72 690,368 800,460" fill="${wMain}" opacity="0.93"/>
+              <!-- Back Wall (Accent) -->
+              <rect x="110" y="72" width="580" height="296" fill="${wAccent}"/>
+              <!-- Floor -->
+              <polygon points="0,460 110,368 690,368 800,460 800,500 0,500" fill="${beforeMode ? '#ABA49A' : '#CBB59B'}"/>
+              <!-- Baseboard / Trim -->
+              <rect x="110" y="356" width="580" height="12" fill="${wTrim}"/>
+              <rect x="110" y="72" width="580" height="9" fill="${wTrim}"/>
+              <!-- Decorative Wall Panel Molding -->
+              ${beforeMode ? '' : `
+                <rect x="155" y="112" width="115" height="190" fill="none" stroke="${wTrim}" stroke-width="4" opacity="0.65"/>
+                <rect x="530" y="112" width="115" height="190" fill="none" stroke="${wTrim}" stroke-width="4" opacity="0.65"/>
+              `}
+              <!-- Soft Warm Pendant Lights -->
+              <line x1="212" y1="72" x2="212" y2="195" stroke="#46403A" stroke-width="2"/>
+              <circle cx="212" cy="205" r="14" fill="${beforeMode ? '#C2BCB3' : '#FFF1D6'}"/>
+              <line x1="588" y1="72" x2="588" y2="195" stroke="#46403A" stroke-width="2"/>
+              <circle cx="588" cy="205" r="14" fill="${beforeMode ? '#C2BCB3' : '#FFF1D6'}"/>
+              <!-- Framed Art -->
+              <rect x="330" y="115" width="140" height="100" rx="4" fill="${beforeMode ? '#B5AFA6' : '#FAF8F4'}" stroke="${wTrim}" stroke-width="6"/>
+              ${beforeMode ? '' : `<circle cx="400" cy="162" r="24" fill="${wMain}" opacity="0.9"/><path d="M342 195 Q380 155 458 195" stroke="#5B544C" stroke-width="2.5" fill="none" opacity="0.45"/>`}
+              <!-- Bed -->
+              <rect x="255" y="255" width="290" height="82" rx="14" fill="${beforeMode ? '#928B82' : '#574B40'}"/>
+              <rect x="245" y="305" width="310" height="90" rx="10" fill="${beforeMode ? '#C8C3BC' : '#F6F3EE'}"/>
+              <rect x="245" y="340" width="310" height="58" rx="8" fill="${beforeMode ? '#A69F95' : '#D5C7B6'}"/>
+              <rect x="276" y="280" width="108" height="42" rx="10" fill="#FFFFFF" opacity="${beforeMode ? 0.65 : 0.96}"/>
+              <rect x="416" y="280" width="108" height="42" rx="10" fill="#FFFFFF" opacity="${beforeMode ? 0.65 : 0.96}"/>
+              <!-- Nightstands -->
+              <rect x="166" y="318" width="66" height="62" rx="6" fill="${beforeMode ? '#8C857D' : '#6A5B4E'}"/>
+              <rect x="568" y="318" width="66" height="62" rx="6" fill="${beforeMode ? '#8C857D' : '#6A5B4E'}"/>
+              ${crackOverlay}
+              <!-- Subtle Shadow -->
+              <rect x="0" y="0" width="800" height="500" fill="none" stroke="rgba(0,0,0,0.05)" stroke-width="2"/>
+            </svg>
+          `;
+        }
+
+        if (room === 'majlis') {
+          return `
+            <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معاينة مجلس ضيوف">
+              <polygon points="0,0 800,0 700,66 100,66" fill="${wCeil}"/>
+              <!-- Recessed Gypsum Cove -->
+              ${beforeMode ? '' : `<polygon points="150,22 650,22 620,48 180,48" fill="none" stroke="#E5D5B8" stroke-width="4" opacity="0.8"/>`}
+              <!-- Side Walls -->
+              <polygon points="0,0 100,66 100,368 0,465" fill="${wMain}"/>
+              <polygon points="800,0 700,66 700,368 800,465" fill="${wMain}"/>
+              <!-- Back Wall -->
+              <rect x="100" y="66" width="600" height="302" fill="${wAccent}"/>
+              <!-- Arched Decor Feature -->
+              <path d="M295 356 L295 160 A105 90 0 0 1 505 160 L505 356 Z" fill="${wMain}" opacity="0.92"/>
+              ${beforeMode ? '' : `<path d="M312 356 L312 164 A88 76 0 0 1 488 164 L488 356" fill="none" stroke="${wTrim}" stroke-width="5"/>`}
+              <!-- Door on Left -->
+              <rect x="148" y="135" width="92" height="233" rx="3" fill="${wTrim}"/>
+              <rect x="158" y="146" width="72" height="214" fill="${beforeMode ? '#A09A91' : '#8A6F56'}"/>
+              <circle cx="218" cy="256" r="4" fill="#E6D2AE"/>
+              <!-- Window on Right -->
+              <rect x="562" y="128" width="96" height="150" rx="4" fill="${wTrim}"/>
+              <rect x="572" y="138" width="76" height="130" fill="${beforeMode ? '#BFC5C7' : '#D9E8EE'}"/>
+              <line x1="610" y1="138" x2="610" y2="268" stroke="${wTrim}" stroke-width="5"/>
+              <line x1="572" y1="204" x2="648" y2="204" stroke="${wTrim}" stroke-width="5"/>
+              <!-- Baseboard -->
+              <rect x="100" y="356" width="600" height="12" fill="${wTrim}"/>
+              <!-- Floor -->
+              <polygon points="0,465 100,368 700,368 800,465 800,500 0,500" fill="${beforeMode ? '#ABA49A' : '#D3C3AE'}"/>
+              <!-- Traditional Modern Seating -->
+              <rect x="278" y="302" width="244" height="62" rx="10" fill="${beforeMode ? '#8C867E' : '#4C433B'}"/>
+              <rect x="268" y="338" width="264" height="44" rx="8" fill="${beforeMode ? '#A7A198' : '#736558'}"/>
+              <rect x="292" y="314" width="46" height="32" rx="7" fill="${beforeMode ? '#BDB7AE' : '#E7D8C5'}"/>
+              <rect x="462" y="314" width="46" height="32" rx="7" fill="${beforeMode ? '#BDB7AE' : '#E7D8C5'}"/>
+              <!-- Coffee Table -->
+              <rect x="335" y="405" width="130" height="14" rx="4" fill="${beforeMode ? '#8A837A' : '#5E4B3C'}"/>
+              <rect x="352" y="419" width="10" height="36" fill="#493A2E"/>
+              <rect x="438" y="419" width="10" height="36" fill="#493A2E"/>
+              ${beforeMode ? '' : `<ellipse cx="400" cy="400" rx="18" ry="6" fill="#D4AF6A"/>`}
+              ${crackOverlay}
+            </svg>
+          `;
+        }
+
+        // Default: Living Room
+        return `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معاينة صالة معيشة">
+            <!-- Ceiling -->
+            <polygon points="0,0 800,0 695,70 105,70" fill="${wCeil}"/>
+            <!-- Ceiling Lamp -->
+            <line x1="400" y1="0" x2="400" y2="55" stroke="#4D4640" stroke-width="2.5"/>
+            <path d="M356 80 Q400 45 444 80 Z" fill="${beforeMode ? '#BCB6AD' : '#EFE1C6'}" stroke="#6B6259" stroke-width="1.5"/>
+            <!-- Left Wall (Accent) -->
+            <polygon points="0,0 105,70 105,365 0,462" fill="${wMain}"/>
+            <!-- Right Wall (Main) -->
+            <polygon points="800,0 695,70 695,365 800,462" fill="${wMain}"/>
+            <!-- Back Wall (Accent) -->
+            <rect x="105" y="70" width="590" height="295" fill="${wAccent}"/>
+            <!-- Crown Molding & Baseboard Trim -->
+            <rect x="105" y="70" width="590" height="10" fill="${wTrim}"/>
+            <rect x="105" y="352" width="590" height="13" fill="${wTrim}"/>
+            <polygon points="0,450 105,352 105,365 0,462" fill="${wTrim}"/>
+            <polygon points="800,450 695,352 695,365 800,462" fill="${wTrim}"/>
+            <!-- Floor -->
+            <polygon points="0,462 105,365 695,365 800,462 800,500 0,500" fill="${beforeMode ? '#ABA49A' : '#CBB396'}"/>
+            <!-- Rug -->
+            <polygon points="155,468 235,388 565,388 645,468" fill="${beforeMode ? '#B7B1A7' : '#EFE9DF'}" opacity="0.92"/>
+            <!-- Left Window -->
+            <polygon points="18,125 84,152 84,300 18,318" fill="${wTrim}"/>
+            <polygon points="26,136 76,156 76,292 26,307" fill="${beforeMode ? '#BDC2C4' : '#DCE9EE'}"/>
+            <!-- Wall Frames -->
+            <rect x="278" y="122" width="102" height="122" rx="4" fill="${beforeMode ? '#B7B1A7' : '#FAF8F4'}" stroke="${wTrim}" stroke-width="6"/>
+            <rect x="405" y="122" width="102" height="122" rx="4" fill="${beforeMode ? '#B7B1A7' : '#FAF8F4'}" stroke="${wTrim}" stroke-width="6"/>
+            ${beforeMode ? '' : `
+              <circle cx="329" cy="175" r="24" fill="${wMain}"/>
+              <path d="M294 218 L364 218 L329 180 Z" fill="#476959" opacity="0.72"/>
+              <path d="M422 212 Q456 142 490 212" fill="none" stroke="${wAccent}" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="456" cy="160" r="10" fill="#D5A86E"/>
+            `}
+            <!-- Sofa -->
+            <rect x="210" y="292" width="380" height="72" rx="18" fill="${beforeMode ? '#8F887F' : '#4E5B53'}"/>
+            <rect x="196" y="330" width="408" height="58" rx="12" fill="${beforeMode ? '#A29B92' : '#64756B'}"/>
+            <rect x="188" y="314" width="34" height="72" rx="10" fill="${beforeMode ? '#837C74' : '#45514A'}"/>
+            <rect x="578" y="314" width="34" height="72" rx="10" fill="${beforeMode ? '#837C74' : '#45514A'}"/>
+            <!-- Cushions -->
+            <rect x="234" y="308" width="54" height="40" rx="9" fill="${beforeMode ? '#C2BCB3' : '#EFE7DC'}"/>
+            <rect x="512" y="308" width="54" height="40" rx="9" fill="${beforeMode ? '#C2BCB3' : '#D9B899'}"/>
+            <!-- Coffee Table -->
+            <rect x="315" y="405" width="170" height="14" rx="5" fill="${beforeMode ? '#8A837A' : '#6E5641'}"/>
+            <rect x="336" y="419" width="10" height="32" fill="#4E3C2D"/>
+            <rect x="454" y="419" width="10" height="32" fill="#4E3C2D"/>
+            <!-- Indoor Plant -->
+            <rect x="618" y="336" width="42" height="52" rx="6" fill="${beforeMode ? '#928B82' : '#C88E68'}"/>
+            ${beforeMode ? '' : `
+              <path d="M639 336 Q618 288 612 260" stroke="#476959" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M639 336 Q652 280 668 258" stroke="#3B5B4C" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M639 336 Q638 272 639 242" stroke="#537866" stroke-width="5" fill="none" stroke-linecap="round"/>
+            `}
+            ${crackOverlay}
+          </svg>
+        `;
+      }
+
+      /* ---------------- Seed Data ---------------- */
+      const DEFAULT_SETTINGS = {
+        businessName: 'لمسة للديكور والنقاشة',
+        ownerName: 'صبري علي عبدالله',
+        phone: '249900000000',
+        city: 'الخرطوم',
+        currency: 'ج.س',
+        laborRatePerSqm: 2500,
+        paintCoverage: 10,     // m² per liter per coat
+        paintPricePerLiter: 4800,
+        puttyCoverage: 3.5,    // m² per kg (for 2 coats)
+        puttyPricePerKg: 1400,
+        primerCoverage: 12,    // m² per liter
+        primerPricePerLiter: 3200
+      };
+
+      const PAINT_PALETTES = [
+        {
+          id: 'warm-earth',
+          name: 'ترابي دافئ فاخر',
+          desc: 'مثالي للصالات والمجالس الهادئة',
+          main: '#EDE4D7',
+          accent: '#A95C42',
+          ceiling: '#FAF8F4',
+          trim: '#F5EFE6'
+        },
+        {
+          id: 'sage-calm',
+          name: 'أخضر مريمي هادئ',
+          desc: 'راحة بصرية ممتازة لغرف النوم',
+          main: '#EFECE6',
+          accent: '#547364',
+          ceiling: '#FFFFFF',
+          trim: '#F6F4EF'
+        },
+        {
+          id: 'greige-modern',
+          name: 'غريج مودرن أنيق',
+          desc: 'توازن عصري يناسب جميع الأثاث',
+          main: '#E6E1DA',
+          accent: '#7A7269',
+          ceiling: '#FFFFFF',
+          trim: '#F4F2EE'
+        },
+        {
+          id: 'coastal-blue',
+          name: 'سماوي رمادي منعش',
+          desc: 'يوسّع الغرف الصغيرة ويهدئ الإضاءة',
+          main: '#EEF1F2',
+          accent: '#4F6E7A',
+          ceiling: '#FFFFFF',
+          trim: '#F5F7F8'
+        },
+        {
+          id: 'ivory-gold',
+          name: 'عاجي ورمل ذهبي',
+          desc: 'فخامة كلاسيكية للمجالس والضيافة',
+          main: '#F4EFE6',
+          accent: '#B38C56',
+          ceiling: '#FFFFFF',
+          trim: '#FAF6EE'
+        },
+        {
+          id: 'olive-sand',
+          name: 'زيتوني مط مع كتان',
+          desc: 'طابع معماري دافئ ومتوازن',
+          main: '#EAE3D6',
+          accent: '#6E7351',
+          ceiling: '#FAF9F6',
+          trim: '#F4F0E8'
+        }
+      ];
+
+      const SWATCH_COLORS = [
+        { name: 'أبيض لؤلؤي', hex: '#FAF8F4' },
+        { name: 'أبيض صافي', hex: '#FFFFFF' },
+        { name: 'كريمي دافئ', hex: '#F4EFE6' },
+        { name: 'رملي ناعم', hex: '#EAE3D6' },
+        { name: 'بيج كتان', hex: '#DFD4C4' },
+        { name: 'غريج فاتح', hex: '#D8D3CC' },
+        { name: 'تيراكوتا دافئ', hex: '#A95C42' },
+        { name: 'طوبي ناعم', hex: '#C07B5E' },
+        { name: 'مريمي هادئ', hex: '#547364' },
+        { name: 'أخضر زيتوني', hex: '#6E7351' },
+        { name: 'أزرق فولاذي', hex: '#4F6E7A' },
+        { name: 'رمادي فحمي', hex: '#57534E' },
+        { name: 'موكا دافئ', hex: '#7A6352' },
+        { name: 'خردلي هادئ', hex: '#B38C56' }
+      ];
+
+      const SEED_PORTFOLIO = [
+        {
+          id: 'pf-1',
+          title: 'تجديد صالة معيشة مودرن',
+          category: 'صالات',
+          location: 'حي الرياض',
+          area: '42 م²',
+          duration: '4 أيام',
+          paintSpec: 'دهان مط غريج + جدار مميز تيراكوتا دافئ',
+          room: 'living',
+          main: '#EDE4D7',
+          accent: '#A95C42',
+          ceiling: '#FAF8F4',
+          trim: '#F5EFE6',
+          beforeImg: null,
+          afterImg: null
+        },
+        {
+          id: 'pf-2',
+          title: 'غرفة نوم هادئة بألوان طبيعية',
+          category: 'غرف نوم',
+          location: 'المعمورة',
+          area: '26 م²',
+          duration: '3 أيام',
+          paintSpec: 'أخضر مريمي هادئ مع إطارات جبس ناعمة',
+          room: 'bedroom',
+          main: '#EFECE6',
+          accent: '#547364',
+          ceiling: '#FFFFFF',
+          trim: '#F6F4EF',
+          beforeImg: null,
+          afterImg: null
+        },
+        {
+          id: 'pf-3',
+          title: 'مجلس ضيوف مع قوس ديكوري',
+          category: 'مجالس',
+          location: 'كافوري',
+          area: '38 م²',
+          duration: '5 أيام',
+          paintSpec: 'رمل ذهبي مع سقف جبس بإضاءة مخفية',
+          room: 'majlis',
+          main: '#F4EFE6',
+          accent: '#B38C56',
+          ceiling: '#FFFFFF',
+          trim: '#FAF6EE',
+          beforeImg: null,
+          afterImg: null
+        }
+      ];
+
+      const SEED_PROJECTS = [
+        {
+          id: 'prj-1',
+          clientName: 'محمد عبدالله',
+          phone: '249912345678',
+          address: 'المعمورة - مربع 7',
+          scope: 'صالة + غرفتين نوم (معجون + دهان مط وجهين)',
+          status: 'active', // 'new' | 'active' | 'done' | 'paused'
+          agreedTotal: 420000,
+          paid: 200000,
+          dueDate: '2026-12-28',
+          notes: 'اللون المختار: كريمي دافئ + جدار تيراكوتا',
+          expenses: [
+            { id: 'ex-1', label: 'معجون وبرايمر تأسيس', amount: 85000, date: '2026-12-20' },
+            { id: 'ex-2', label: 'بستلتين دهان بلاستيك مط', amount: 112000, date: '2026-12-21' },
+            { id: 'ex-3', label: 'مواصلات ومستلزمات رول وتيب', amount: 23000, date: '2026-12-21' }
+          ]
+        },
+        {
+          id: 'prj-2',
+          clientName: 'سارة إبراهيم',
+          phone: '249923456789',
+          address: 'كافوري - مربع 4',
+          scope: 'مجلس ضيوف + ممر + دهان أبواب خشب',
+          status: 'done',
+          agreedTotal: 310000,
+          paid: 310000,
+          dueDate: '2026-12-15',
+          notes: 'تم التسليم والرضا التام عن التنفيذ.',
+          expenses: [
+            { id: 'ex-4', label: 'مواد دهان ومعجون', amount: 130000, date: '2026-12-11' },
+            { id: 'ex-5', label: 'أجرة مساعد ليومين', amount: 45000, date: '2026-12-14' }
+          ]
+        },
+        {
+          id: 'prj-3',
+          clientName: 'أحمد الطيب',
+          phone: '249934567890',
+          address: 'حي النصر',
+          scope: 'طلب معاينة: تشطيب شقة جديدة 3 غرف',
+          status: 'new',
+          agreedTotal: 0,
+          paid: 0,
+          dueDate: '2026-12-30',
+          notes: 'طلب قادم عبر واجهة الزبائن — بانتظار المعاينة والتسعير.',
+          expenses: []
+        }
+      ];
+
+      /* ---------------- App State ---------------- */
+      const state = {
+        mode: load('lamsa_mode', 'customer'), // 'customer' | 'admin'
+        customerTab: load('lamsa_ctab', 'home'), // 'home' | 'portfolio' | 'colors' | 'book'
+        adminTab: load('lamsa_atab', 'dashboard'), // 'dashboard' | 'calc' | 'quote' | 'projects' | 'settings'
+        settings: Object.assign({}, DEFAULT_SETTINGS, load('lamsa_settings', {})),
+        portfolio: load('lamsa_portfolio', SEED_PORTFOLIO),
+        portfolioCat: 'الكل',
+        projects: load('lamsa_projects', SEED_PROJECTS),
+        projectFilter: 'all',
+        quotes: load('lamsa_quotes', []),
+        // Color studio state
+        studio: {
+          room: 'living',
+          target: 'accent', // 'main' | 'accent' | 'ceiling' | 'trim'
+          main: '#EDE4D7',
+          accent: '#A95C42',
+          ceiling: '#FAF8F4',
+          trim: '#F5EFE6'
+        },
+        // Calculator rooms
+        calc: load('lamsa_calc', {
+          coats: 2,
+          includePutty: true,
+          includePrimer: true,
+          rooms: [
+            { id: 'r1', name: 'صالة المعيشة', length: 5, width: 4, height: 3, doors: 2, windows: 2, ceiling: true },
+            { id: 'r2', name: 'غرفة النوم', length: 4, width: 3.5, height: 3, doors: 1, windows: 1, ceiling: false }
+          ]
+        }),
+        // Quote builder draft
+        quoteDraft: load('lamsa_qdraft', {
+          number: 'Q-' + String(Math.floor(1000 + Math.random() * 9000)),
+          date: todayISO(),
+          validDays: 7,
+          clientName: '',
+          clientPhone: '',
+          clientAddress: '',
+          discount: 0,
+          deposit: 0,
+          notes: 'الأسعار تشمل النظافة الأولية وحماية الأرضيات أثناء العمل.',
+          items: [
+            { id: 'qi-1', desc: 'تأسيس ومعجون وجهين مع الصنفرة', qty: 1, unit: 'شامل', price: 110000 },
+            { id: 'qi-2', desc: 'دهان بلاستيك مط وجهين', qty: 1, unit: 'شامل', price: 185000 }
+          ]
+        })
+      };
+
+      /* ---------------- Tabs Config ---------------- */
+      const CUSTOMER_TABS = [
+        { id: 'home', label: 'الرئيسية', icon: `<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>` },
+        { id: 'portfolio', label: 'الأعمال', icon: `<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path>` },
+        { id: 'colors', label: 'الألوان', icon: `<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7H16.5c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"></path>` },
+        { id: 'book', label: 'احجز معاينة', icon: `<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>` }
+      ];
+
+      const ADMIN_TABS = [
+        { id: 'dashboard', label: 'الملخص', icon: `<rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect>` },
+        { id: 'calc', label: 'الحاسبة', icon: `<rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"></path>` },
+        { id: 'quote', label: 'عرض سعر', icon: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path>` },
+        { id: 'projects', label: 'المشاريع', icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path>` },
+        { id: 'settings', label: 'الإعدادات', icon: `<circle cx="12" cy="12" r="3"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>` }
+      ];
+
+      /* ---------------- Chrome Sync ---------------- */
+      function syncChrome() {
+        document.getElementById('hdrBrandName').textContent = state.settings.businessName;
+        document.getElementById('footerBrandText').textContent = `${state.settings.businessName} — جميع البيانات محفوظة تلقائياً في جهازك.`;
+        document.getElementById('footerOwnerText').textContent = `إدارة: ${state.settings.ownerName}`;
+
+        const newCount = state.projects.filter(p => p.status === 'new').length;
+        document.getElementById('newRequestsDot').classList.toggle('hidden', newCount === 0);
+
+        document.querySelectorAll('[data-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+          btn.style.color = btn.dataset.mode === state.mode ? 'var(--ink-primary)' : 'var(--ink-secondary)';
+        });
+
+        const tabs = state.mode === 'customer' ? CUSTOMER_TABS : ADMIN_TABS;
+        const activeTab = state.mode === 'customer' ? state.customerTab : state.adminTab;
+        const pillClass = state.mode === 'customer' ? 'tab-pill' : 'tab-pill tab-pill-admin';
+
+        document.getElementById('desktopTabs').innerHTML = tabs.map(t => `
+          <button type="button" data-tab="${t.id}" class="${pillClass} ${activeTab === t.id ? 'active' : ''} h-9 px-4 rounded-full text-xs font-semibold flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+            <span>${t.label}</span>
+          </button>
+        `).join('');
+
+        const bInner = document.getElementById('bottomNavInner');
+        bInner.style.gridTemplateColumns = `repeat(${tabs.length}, minmax(0, 1fr))`;
+        bInner.innerHTML = tabs.map(t => {
+          const isAct = activeTab === t.id;
+          const actColor = state.mode === 'customer' ? 'var(--accent)' : 'var(--sage)';
+          return `
+            <button type="button" data-tab="${t.id}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors" style="color: ${isAct ? actColor : 'var(--ink-muted)'};">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${isAct ? 2.3 : 1.8}" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+              <span class="truncate max-w-full px-1">${t.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.mode === 'customer') {
+              state.customerTab = btn.dataset.tab;
+              save('lamsa_ctab', state.customerTab);
+            } else {
+              state.adminTab = btn.dataset.tab;
+              save('lamsa_atab', state.adminTab);
+            }
+            render(true);
+          });
+        });
+      }
+
+      /* ---------------- Calculator Logic ---------------- */
+      function computeCalc() {
+        const s = state.settings;
+        let totalWalls = 0;
+        let totalCeiling = 0;
+        const roomDetails = state.calc.rooms.map(r => {
+          const L = Math.max(0, num(r.length));
+          const W = Math.max(0, num(r.width));
+          const H = Math.max(0, num(r.height));
+          const doorsArea = Math.max(0, num(r.doors)) * 1.9;
+          const winArea = Math.max(0, num(r.windows)) * 1.5;
+          const grossWall = 2 * (L + W) * H;
+          const netWall = Math.max(0, grossWall - doorsArea - winArea);
+          const ceilArea = r.ceiling ? L * W : 0;
+          totalWalls += netWall;
+          totalCeiling += ceilArea;
+          return { ...r, netWall, ceilArea, totalArea: netWall + ceilArea };
+        });
+
+        const totalArea = totalWalls + totalCeiling;
+        const coats = Math.max(1, Math.min(4, Math.round(num(state.calc.coats, 2))));
+        const paintLiters = Math.ceil((totalArea * coats) / Math.max(1, num(s.paintCoverage, 10)));
+        const bigBuckets = Math.floor(paintLiters / 18);
+        const smallCans = Math.ceil((paintLiters % 18) / 4);
+        const puttyKg = state.calc.includePutty ? Math.ceil(totalArea / Math.max(0.5, num(s.puttyCoverage, 3.5))) : 0;
+        const primerLiters = state.calc.includePrimer ? Math.ceil(totalArea / Math.max(1, num(s.primerCoverage, 12))) : 0;
+
+        const paintCost = paintLiters * num(s.paintPricePerLiter);
+        const puttyCost = puttyKg * num(s.puttyPricePerKg);
+        const primerCost = primerLiters * num(s.primerPricePerLiter);
+        const materialsCost = paintCost + puttyCost + primerCost;
+        const laborCost = Math.round(totalArea * num(s.laborRatePerSqm));
+        const grandTotal = materialsCost + laborCost;
+
+        return {
+          roomDetails, totalWalls, totalCeiling, totalArea, coats,
+          paintLiters, bigBuckets, smallCans, puttyKg, primerLiters,
+          paintCost, puttyCost, primerCost, materialsCost, laborCost, grandTotal
+        };
+      }
+
+      /* ---------------- Customer View 1: Home ---------------- */
+      function renderCustomerHome() {
+        const services = [
+          { title: 'دهانات بلاستيك ومط وساتان', desc: 'تشطيب ناعم بأحدث درجات الألوان القابلة للغسيل والتنظيف.' },
+          { title: 'تأسيس ومعجون وسنفرة', desc: 'معالجة الشقوق والرطوبة وتجهيز الجدران لسطح أملس ومثالي.' },
+          { title: 'ديكورات جبس بورد وإضاءة', desc: 'أسقف معلقة وأقواس جدارية بإضاءة مخفية عصرية.' },
+          { title: 'دهانات ديكورية وبديل رخام', desc: 'قطيفة، خيال، سواحلي، بديل خشب ورخام بلمسات فخمة.' }
+        ];
+        const heroProject = state.portfolio[0] || SEED_PORTFOLIO[0];
+
+        return `
+          <div class="fade-up space-y-8">
+            <!-- Hero -->
+            <section class="card overflow-hidden">
+              <div class="grid lg:grid-cols-12 items-center">
+                <div class="lg:col-span-6 p-6 sm:p-10 space-y-5">
+                  <span class="inline-block text-xs font-bold px-3 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent);">
+                    تشطيبات راقية بإشراف ${esc(state.settings.ownerName)}
+                  </span>
+                  <h1 class="text-2xl sm:text-4xl font-bold leading-snug" style="color: var(--ink-primary);">
+                    حوّل جدران بيتك إلى مساحة هادئة وأنيقة
+                  </h1>
+                  <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-secondary);">
+                    نقدّم خدمات النقاشة والدهانات والديكور الداخلي بأعلى دقة ونظافة في التنفيذ، مع إمكانية تجربة تنسيق الألوان قبل البدء وطلب معاينة فورية.
+                  </p>
+                  <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button type="button" data-go-ctab="colors" class="btn-primary h-11 px-5 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                      جرّب منسّق الألوان
+                    </button>
+                    <button type="button" data-go-ctab="book" class="btn-subtle h-11 px-5 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                      احجز معاينة مجانية
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-5 pt-2 text-xs font-medium" style="color: var(--ink-muted);">
+                    <span>✓ دقة في المواعيد</span>
+                    <span>✓ حماية كاملة للأثاث والأرضيات</span>
+                    <span>✓ ${esc(state.settings.city)}</span>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-6 p-4 sm:p-6">
+                  <div class="space-y-2">
+                    <div class="ba-container" data-ba>
+                      <div class="ba-layer">${heroProject.beforeImg ? `<img src="${heroProject.beforeImg}" alt="قبل"/>` : renderRoomSVG({ room: heroProject.room, beforeMode: true })}</div>
+                      <div class="ba-layer ba-after">${heroProject.afterImg ? `<img src="${heroProject.afterImg}" alt="بعد"/>` : renderRoomSVG({ room: heroProject.room, main: heroProject.main, accent: heroProject.accent, ceiling: heroProject.ceiling, trim: heroProject.trim })}</div>
+                      <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full text-xs font-bold bg-black/55 text-white pointer-events-none">قبل</span>
+                      <span class="absolute top-3 end-3 px-2.5 py-1 rounded-full text-xs font-bold text-white pointer-events-none" style="background: var(--accent);">بعد</span>
+                      <div class="ba-handle"><div class="ba-knob">↔</div></div>
+                      <input type="range" min="5" max="95" value="50" class="ba-range" aria-label="اسحب لمقارنة قبل وبعد" />
+                    </div>
+                    <p class="text-center text-xs" style="color: var(--ink-muted);">اسحب المؤشر يميناً ويساراً لمقارنة النتيجة قبل وبعد التنفيذ</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Services -->
+            <section class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl sm:text-2xl font-bold" style="color: var(--ink-primary);">خدماتنا</h2>
+                <button type="button" data-go-ctab="portfolio" class="text-xs sm:text-sm font-semibold hover:underline" style="color: var(--accent);">مشاهدة الأعمال ←</button>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${services.map(sv => `
+                  <div class="card p-5 space-y-2 card-hover">
+                    <h3 class="font-bold text-sm sm:text-base" style="color: var(--ink-primary);">${sv.title}</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--ink-secondary);">${sv.desc}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Ready Palettes Teaser -->
+            <section class="card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5" style="background: linear-gradient(135deg, #FFFFFF 0%, #F7EFE7 100%);">
+              <div class="space-y-1.5">
+                <h2 class="text-lg sm:text-xl font-bold" style="color: var(--ink-primary);">محتار في اختيار ألوان الغرفة؟</h2>
+                <p class="text-xs sm:text-sm" style="color: var(--ink-secondary);">اختبر 6 لوحات ألوان متناسقة مباشرة على صالة أو غرفة نوم أو مجلس قبل شراء علبة دهان واحدة.</p>
+              </div>
+              <button type="button" data-go-ctab="colors" class="btn-primary h-10 px-5 rounded-xl text-xs sm:text-sm font-semibold shrink-0">افتح منسّق الألوان</button>
+            </section>
+          </div>
+        `;
+      }
+
+      /* ---------------- Customer View 2: Portfolio (Before / After + Real Upload) ---------------- */
+      function renderPortfolioView() {
+        const cats = ['الكل', 'صالات', 'غرف نوم', 'مجالس', 'ديكورات', 'واجهات'];
+        const list = state.portfolio.filter(p => state.portfolioCat === 'الكل' || p.category === state.portfolioCat);
+
+        return `
+          <div class="fade-up space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">معرض أعمالنا (قبل وبعد)</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">اسحب المؤشر على أي صورة لمقارنة العمل قبل وبعد — ويمكنك رفع صورك الحقيقية مباشرة.</p>
+              </div>
+              <button type="button" id="openAddWorkBtn" class="btn-primary h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                <span>+ إضافة عمل جديد</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${cats.map(c => `
+                <button type="button" data-pcat="${c}" class="h-9 px-4 rounded-full text-xs font-semibold shrink-0 border transition-colors" style="${state.portfolioCat === c ? 'background:var(--accent); color:#fff; border-color:var(--accent);' : 'background:var(--bg-surface); color:var(--ink-secondary); border-color:var(--border-soft);'}">${c}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${list.map(p => `
+                <article class="card overflow-hidden flex flex-col">
+                  <div class="ba-container rounded-none" data-ba>
+                    <div class="ba-layer">${p.beforeImg ? `<img src="${p.beforeImg}" alt="قبل"/>` : renderRoomSVG({ room: p.room || 'living', beforeMode: true })}</div>
+                    <div class="ba-layer ba-after">${p.afterImg ? `<img src="${p.afterImg}" alt="بعد"/>` : renderRoomSVG({ room: p.room || 'living', main: p.main || '#EDE4D7', accent: p.accent || '#A95C42', ceiling: p.ceiling || '#FFFFFF', trim: p.trim || '#F4F1EC' })}</div>
+                    <span class="absolute top-2.5 start-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-white pointer-events-none">قبل</span>
+                    <span class="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold text-white pointer-events-none" style="background: var(--accent);">بعد</span>
+                    <div class="ba-handle"><div class="ba-knob" style="width:32px;height:32px;font-size:12px;">↔</div></div>
+                    <input type="range" min="5" max="95" value="50" class="ba-range" aria-label="قبل وبعد" />
+                  </div>
+                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="px-2.5 py-0.5 rounded-full font-semibold" style="background: var(--accent-soft); color: var(--accent);">${esc(p.category)}</span>
+                        <span style="color: var(--ink-muted);">${esc(p.area || '')}${p.duration ? ' • ' + esc(p.duration) : ''}</span>
+                      </div>
+                      <h3 class="font-bold text-base" style="color: var(--ink-primary);">${esc(p.title)}</h3>
+                      <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${esc(p.paintSpec || '')}</p>
+                    </div>
+                    <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border-soft);">
+                      <span style="color: var(--ink-muted);">${esc(p.location || state.settings.city)}</span>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-del-work="${esc(p.id)}" class="font-medium hover:underline" style="color: var(--danger);">حذف</button>
+                        <button type="button" data-want-style="${esc(p.title)}" class="font-bold hover:underline" style="color: var(--accent);">أريد نفس التنفيذ</button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- Customer View 3: Interactive Color Studio ---------------- */
+      function renderColorStudio() {
+        const st = state.studio;
+        const targets = [
+          { id: 'main', label: 'الجدار الأساسي', val: st.main },
+          { id: 'accent', label: 'الجدار المميز', val: st.accent },
+          { id: 'ceiling', label: 'السقف', val: st.ceiling },
+          { id: 'trim', label: 'الإطارات والأبواب', val: st.trim }
+        ];
+        const rooms = [
+          { id: 'living', label: 'صالة معيشة' },
+          { id: 'bedroom', label: 'غرفة نوم' },
+          { id: 'majlis', label: 'مجلس ضيوف' }
+        ];
+        const waMsg = `السلام عليكم ${state.settings.ownerName}، أعجبني هذا تنسيق الألوان من تطبيق ${state.settings.businessName}:\n- الغرفة: ${rooms.find(r => r.id === st.room).label}\n- الجدار الأساسي: ${st.main}\n- الجدار المميز: ${st.accent}\n- السقف: ${st.ceiling}\n- الإطارات: ${st.trim}\nأرغب بمعرفة التكلفة التقريبية.`;
+
+        return `
+          <div class="fade-up space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">منسّق ألوان الجدران</h1>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">اختر نوع الغرفة والجزء الذي تريد تلوينه ثم جرّب الألوان أو اللوحات الجاهزة مباشرة.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5 items-start">
+              <!-- Live Room Preview -->
+              <div class="lg:col-span-7 space-y-3">
+                <div class="card overflow-hidden p-3 sm:p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex gap-1.5">
+                      ${rooms.map(r => `
+                        <button type="button" data-room="${r.id}" class="h-8 px-3.5 rounded-full text-xs font-semibold border" style="${st.room === r.id ? 'background:var(--ink-primary); color:#fff; border-color:var(--ink-primary);' : 'background:var(--bg-subtle); color:var(--ink-secondary); border-color:transparent;'}">${r.label}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="rounded-xl overflow-hidden border" style="border-color: var(--border-soft);">
+                    ${renderRoomSVG({ room: st.room, main: st.main, accent: st.accent, ceiling: st.ceiling, trim: st.trim })}
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    ${targets.map(tg => `
+                      <button type="button" data-ctarget="${tg.id}" class="p-2 rounded-xl border text-start flex items-center gap-2 transition-all" style="${st.target === tg.id ? 'border-color:var(--accent); background:var(--accent-soft);' : 'border-color:var(--border-soft); background:var(--bg-page);'}">
+                        <span class="w-6 h-6 rounded-full border shrink-0" style="background:${tg.val}; border-color: rgba(0,0,0,0.14);"></span>
+                        <span class="min-w-0 leading-tight">
+                          <span class="block text-[11px] font-bold truncate">${tg.label}</span>
+                          <span class="block text-[11px] font-mono" style="color: var(--ink-muted);">${tg.val}</span>
+                        </span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Controls & Swatches -->
+              <div class="lg:col-span-5 space-y-4">
+                <div class="card p-5 space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold">اختر اللون لـ: <span style="color: var(--accent);">${targets.find(t => t.id === st.target).label}</span></h2>
+                    <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer" style="color: var(--ink-secondary);">
+                      <span>لون مخصص</span>
+                      <input type="color" id="customColorPicker" value="${st[st.target]}" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                    </label>
+                  </div>
+
+                  <div class="grid grid-cols-7 gap-2">
+                    ${SWATCH_COLORS.map(sw => `
+                      <button type="button" data-swatch="${sw.hex}" title="${sw.name} (${sw.hex})" class="aspect-square rounded-xl border-2 transition-transform hover:scale-110" style="background:${sw.hex}; border-color:${st[st.target].toUpperCase() === sw.hex.toUpperCase() ? 'var(--accent)' : 'rgba(0,0,0,0.12)'};"></button>
+                    `).join('')}
+                  </div>
+
+                  <div class="pt-3 border-t flex flex-wrap gap-2" style="border-color: var(--border-soft);">
+                    <a href="${waUrl(state.settings.phone, waMsg)}" target="_blank" rel="noopener" class="btn-sage flex-1 h-10 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
+                      أرسل التنسيق عبر واتساب
+                    </a>
+                    <button type="button" id="copyPaletteBtn" class="btn-subtle h-10 px-3.5 rounded-xl text-xs font-semibold">نسخ الأكواد</button>
+                  </div>
+                </div>
+
+                <!-- Curated Ready Palettes -->
+                <div class="card p-5 space-y-3">
+                  <h2 class="text-sm font-bold">لوحات تناسق جاهزة</h2>
+                  <div class="space-y-2">
+                    ${PAINT_PALETTES.map(pl => `
+                      <button type="button" data-palette="${pl.id}" class="w-full p-2.5 rounded-xl border text-start flex items-center justify-between gap-3 hover:border-[#B35C3E] transition-colors" style="border-color: var(--border-soft); background: var(--bg-page);">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate" style="color: var(--ink-primary);">${pl.name}</div>
+                          <div class="text-[11px] truncate" style="color: var(--ink-muted);">${pl.desc}</div>
+                        </div>
+                        <div class="flex -space-x-1.5 space-x-reverse shrink-0">
+                          <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:${pl.main};"></span>
+                          <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:${pl.accent};"></span>
+                          <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:${pl.ceiling};"></span>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- Customer View 4: Booking / Inspection ---------------- */
+      function renderBookingView() {
+        return `
+          <div class="fade-up max-w-2xl mx-auto space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">احجز معاينة أو اطلب تسعيرة</h1>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">أرسل تفاصيل مكانك وسيتواصل معك ${esc(state.settings.ownerName)} لتحديد موعد المعاينة والسعر الأنسب.</p>
+            </div>
+
+            <form id="bookingForm" class="card p-5 sm:p-7 space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="text-xs font-bold" for="bkName">الاسم الكامل</label>
+                  <input id="bkName" required class="inp w-full h-11 px-3.5 text-sm" placeholder="مثال: عثمان أحمد" />
+                </div>
+                <div class="space-y-1">
+                  <label class="text-xs font-bold" for="bkPhone">رقم الجوال / الواتساب</label>
+                  <input id="bkPhone" required class="inp w-full h-11 px-3.5 text-sm" placeholder="09xxxxxxxx" />
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="text-xs font-bold" for="bkAddress">الحي / العنوان</label>
+                  <input id="bkAddress" required class="inp w-full h-11 px-3.5 text-sm" placeholder="مثال: الخرطوم - حي الرياض" />
+                </div>
+                <div class="space-y-1">
+                  <label class="text-xs font-bold" for="bkService">نوع الخدمة</label>
+                  <select id="bkService" class="inp w-full h-11 px-3.5 text-sm">
+                    <option>نقاشة ودهان شقة كاملة</option>
+                    <option>تجديد صالة أو غرفة</option>
+                    <option>تأسيس ومعجون فقط</option>
+                    <option>ديكور جبس ودهان ديكوري</option>
+                    <option>دهان واجهة خارجية</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-xs font-bold" for="bkDate">موعد المعاينة المفضّل</label>
+                  <input id="bkDate" type="date" value="${todayISO()}" class="inp w-full h-11 px-3.5 text-sm" />
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                  <label class="text-xs font-bold" for="bkNotes">تفاصيل إضافية (عدد الغرف أو الألوان المفضلة)</label>
+                  <textarea id="bkNotes" rows="3" class="inp w-full p-3.5 text-sm resize-y" placeholder="مثال: 3 غرف وصالة، ألوان فاتحة..."></textarea>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-wrap gap-2.5">
+                <button type="submit" class="btn-primary flex-1 h-11 px-5 rounded-xl text-sm font-semibold">إرسال الطلب وحفظه في الإدارة</button>
+              </div>
+              <p class="text-xs text-center" style="color: var(--ink-muted);">بعد الإرسال سيُضاف الطلب مباشرة في «لوحة الإدارة ← المشاريع» مع زر جاهز للمتابعة عبر واتساب.</p>
+            </form>
+          </div>
+        `;
+      }
+
+      /* ---------------- Admin View 1: Overview Dashboard ---------------- */
+      function renderAdminDashboard() {
+        const totalRevenue = state.projects.reduce((s, p) => s + num(p.agreedTotal), 0);
+        const totalPaid = state.projects.reduce((s, p) => s + num(p.paid), 0);
+        const totalExpenses = state.projects.reduce((s, p) => s + (p.expenses || []).reduce((e, x) => e + num(x.amount), 0), 0);
+        const netProfit = totalRevenue - totalExpenses;
+        const outstanding = Math.max(0, totalRevenue - totalPaid);
+        const activeCount = state.projects.filter(p => p.status === 'active').length;
+        const newCount = state.projects.filter(p => p.status === 'new').length;
+
+        const pricedProjects = state.projects.filter(p => num(p.agreedTotal) > 0).slice(0, 5);
+        const maxVal = Math.max(1, ...pricedProjects.map(p => num(p.agreedTotal)));
+
+        return `
+          <div class="fade-up space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">لوحة إدارة الشغل</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">نظرة سريعة على الأرباح، المصاريف، المستحقات، وطلبات العملاء.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-go-atab="calc" class="btn-subtle h-9 px-3.5 rounded-xl text-xs font-semibold">حاسبة الدهان</button>
+                <button type="button" data-go-atab="quote" class="btn-sage h-9 px-3.5 rounded-xl text-xs font-semibold">+ عرض سعر</button>
+              </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="card p-4 sm:p-5 space-y-1">
+                <span class="text-xs font-medium" style="color: var(--ink-muted);">إجمالي الاتفاقات</span>
+                <div class="text-lg sm:text-xl font-bold tabular-nums">${fmtMoney(totalRevenue)}</div>
+                <span class="text-[11px]" style="color: var(--ink-secondary);">المقبوض: ${fmtMoney(totalPaid)}</span>
+              </div>
+              <div class="card p-4 sm:p-5 space-y-1">
+                <span class="text-xs font-medium" style="color: var(--ink-muted);">إجمالي المصاريف</span>
+                <div class="text-lg sm:text-xl font-bold tabular-nums" style="color: var(--accent);">${fmtMoney(totalExpenses)}</div>
+                <span class="text-[11px]" style="color: var(--ink-secondary);">دهان • معجون • عمالة</span>
+              </div>
+              <div class="card p-4 sm:p-5 space-y-1" style="background: var(--sage-soft); border-color: rgba(61,102,86,0.2);">
+                <span class="text-xs font-semibold" style="color: var(--sage);">صافي الربح التقديري</span>
+                <div class="text-lg sm:text-xl font-bold tabular-nums" style="color: var(--sage);">${fmtMoney(netProfit)}</div>
+                <span class="text-[11px]" style="color: var(--sage);">بعد خصم جميع المصاريف</span>
+              </div>
+              <div class="card p-4 sm:p-5 space-y-1">
+                <span class="text-xs font-medium" style="color: var(--ink-muted);">المتبقي على الزبائن</span>
+                <div class="text-lg sm:text-xl font-bold tabular-nums" style="color: var(--amber);">${fmtMoney(outstanding)}</div>
+                <span class="text-[11px]" style="color: var(--ink-secondary);">${activeCount} قيد التنفيذ • ${newCount} طلب جديد</span>
+              </div>
+            </div>
+
+            <!-- Profit Visual Chart -->
+            <div class="grid lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 card p-5 space-y-4">
+                <h2 class="font-bold text-sm sm:text-base">مقارنة الإيرادات والمصاريف للمشاريع</h2>
+                ${pricedProjects.length ? `
+                  <div class="space-y-4">
+                    ${pricedProjects.map(p => {
+                      const exp = (p.expenses || []).reduce((s, x) => s + num(x.amount), 0);
+                      const revPct = Math.round((num(p.agreedTotal) / maxVal) * 100);
+                      const expPct = Math.min(100, Math.round((exp / maxVal) * 100));
+                      return `
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold">${esc(p.clientName)}</span>
+                            <span style="color: var(--sage);">الربح: ${fmtMoney(num(p.agreedTotal) - exp)}</span>
+                          </div>
+                          <div class="space-y-1">
+                            <div class="h-2.5 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
+                              <div class="h-full rounded-full" style="width:${revPct}%; background: var(--sage);"></div>
+                            </div>
+                            <div class="h-2 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
+                              <div class="h-full rounded-full" style="width:${expPct}%; background: var(--accent);"></div>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                    <div class="flex items-center gap-4 pt-1 text-xs" style="color: var(--ink-muted);">
+                      <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-full" style="background:var(--sage);"></span> الاتفاق</span>
+                      <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-full" style="background:var(--accent);"></span> المصاريف</span>
+                    </div>
+                  </div>
+                ` : `<p class="text-xs py-6 text-center" style="color: var(--ink-muted);">أضف مشاريع لعرض الرسم البياني هنا.</p>`}
+              </div>
+
+              <!-- Quick Actions / Alerts -->
+              <div class="lg:col-span-5 card p-5 space-y-3">
+                <h2 class="font-bold text-sm sm:text-base">إجراءات سريعة</h2>
+                <div class="space-y-2.5">
+                  <button type="button" data-go-atab="calc" class="w-full p-3.5 rounded-xl border text-start hover:bg-[#F8F6F2] flex items-center justify-between" style="border-color: var(--border-soft);">
+                    <div>
+                      <div class="text-sm font-bold">حاسبة الدهان والمعجون</div>
+                      <div class="text-xs" style="color: var(--ink-muted);">احسب المساحة الصافية وعدد البستلات</div>
+                    </div>
+                    <span style="color: var(--sage);">←</span>
+                  </button>
+                  <button type="button" data-go-atab="quote" class="w-full p-3.5 rounded-xl border text-start hover:bg-[#F8F6F2] flex items-center justify-between" style="border-color: var(--border-soft);">
+                    <div>
+                      <div class="text-sm font-bold">إنشاء عرض سعر جاهز</div>
+                      <div class="text-xs" style="color: var(--ink-muted);">إرسال للواتساب أو الطباعة كـ PDF</div>
+                    </div>
+                    <span style="color: var(--sage);">←</span>
+                  </button>
+                  <button type="button" data-go-atab="projects" class="w-full p-3.5 rounded-xl border text-start hover:bg-[#F8F6F2] flex items-center justify-between" style="border-color: var(--border-soft);">
+                    <div>
+                      <div class="text-sm font-bold">المشاريع والطلبات (${state.projects.length})</div>
+                      <div class="text-xs" style="color: var(--ink-muted);">${newCount ? `${newCount} طلب معاينة جديد بانتظارك` : 'تابع التنفيذ والمدفوعات'}</div>
+                    </div>
+                    <span style="color: var(--sage);">←</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- Admin View 2: Area & Paint Calculator ---------------- */
+      function renderCalculatorView() {
+        const res = computeCalc();
+        return `
+          <div class="fade-up space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">حاسبة المساحة والدهان والمعجون</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">أضف غرفك وسيخصم التطبيق مساحات الأبواب والشبابيك تلقائياً ويحسب الكميات والتكلفة.</p>
+              </div>
+              <button type="button" id="addRoomBtn" class="btn-sage h-9 px-4 rounded-xl text-xs font-semibold">+ إضافة غرفة</button>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5 items-start">
+              <!-- Rooms Input -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="card p-4 flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                  <label class="flex items-center gap-2 font-semibold">
+                    <span>عدد الأوجه:</span>
+                    <select id="calcCoats" class="inp h-9 px-2.5 text-xs font-bold">
+                      <option value="1" ${state.calc.coats == 1 ? 'selected' : ''}>وجه واحد</option>
+                      <option value="2" ${state.calc.coats == 2 ? 'selected' : ''}>وجهين</option>
+                      <option value="3" ${state.calc.coats == 3 ? 'selected' : ''}>3 أوجه</option>
+                    </select>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer font-medium">
+                    <input type="checkbox" id="calcPutty" ${state.calc.includePutty ? 'checked' : ''} class="w-4 h-4 accent-[#3D6656]" />
+                    <span>شامل المعجون</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer font-medium">
+                    <input type="checkbox" id="calcPrimer" ${state.calc.includePrimer ? 'checked' : ''} class="w-4 h-4 accent-[#3D6656]" />
+                    <span>شامل البرايمر (التأسيس)</span>
+                  </label>
+                </div>
+
+                ${res.roomDetails.map((r, idx) => `
+                  <div class="card p-4 sm:p-5 space-y-3" data-room-idx="${idx}">
+                    <div class="flex items-center justify-between gap-2">
+                      <input type="text" data-rfield="name" data-ridx="${idx}" value="${esc(r.name)}" class="inp h-9 px-3 text-sm font-bold flex-1 min-w-0" />
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background: var(--sage-soft); color: var(--sage);">${r.totalArea.toFixed(1)} م²</span>
+                      ${state.calc.rooms.length > 1 ? `<button type="button" data-del-room="${idx}" class="text-xs font-bold px-2 py-1" style="color: var(--danger);">حذف</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-xs">
+                      <label class="space-y-1">
+                        <span class="block" style="color: var(--ink-muted);">الطول (م)</span>
+                        <input type="number" step="0.1" min="0" data-rfield="length" data-ridx="${idx}" value="${r.length}" class="inp w-full h-9 px-2.5 text-sm tabular-nums" />
+                      </label>
+                      <label class="space-y-1">
+                        <span class="block" style="color: var(--ink-muted);">العرض (م)</span>
+                        <input type="number" step="0.1" min="0" data-rfield="width" data-ridx="${idx}" value="${r.width}" class="inp w-full h-9 px-2.5 text-sm tabular-nums" />
+                      </label>
+                      <label class="space-y-1">
+                        <span class="block" style="color: var(--ink-muted);">الارتفاع (م)</span>
+                        <input type="number" step="0.1" min="0" data-rfield="height" data-ridx="${idx}" value="${r.height}" class="inp w-full h-9 px-2.5 text-sm tabular-nums" />
+                      </label>
+                      <label class="space-y-1">
+                        <span class="block" style="color: var(--ink-muted);">الأبواب</span>
+                        <input type="number" min="0" data-rfield="doors" data-ridx="${idx}" value="${r.doors}" class="inp w-full h-9 px-2.5 text-sm tabular-nums" />
+                      </label>
+                      <label class="space-y-1">
+                        <span class="block" style="color: var(--ink-muted);">الشبابيك</span>
+                        <input type="number" min="0" data-rfield="windows" data-ridx="${idx}" value="${r.windows}" class="inp w-full h-9 px-2.5 text-sm tabular-nums" />
+                      </label>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer pt-1">
+                      <input type="checkbox" data-rcheck="ceiling" data-ridx="${idx}" ${r.ceiling ? 'checked' : ''} class="w-4 h-4 accent-[#3D6656]" />
+                      <span>شامل دهان السقف (+${(num(r.length) * num(r.width)).toFixed(1)} م²)</span>
+                    </label>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Live Results Summary -->
+              <div class="lg:col-span-5 card p-5 sm:p-6 space-y-5 lg:sticky lg:top-32" id="calcSummaryBox">
+                ${renderCalcSummaryInner(res)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalcSummaryInner(res) {
+        return `
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-soft);">
+            <h2 class="font-bold text-base">ملخص الكميات والتكلفة</h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--bg-subtle); color: var(--ink-secondary);">${res.totalArea.toFixed(1)} م² صافي</span>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between">
+              <span style="color: var(--ink-secondary);">صافي الجدران / السقف</span>
+              <span class="font-semibold tabular-nums">${res.totalWalls.toFixed(1)} / ${res.totalCeiling.toFixed(1)} م²</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--ink-secondary);">الدهان (${res.coats} أوجه)</span>
+              <span class="font-bold tabular-nums">${res.paintLiters} لتر (${res.bigBuckets} بستلة 18ل${res.smallCans ? ' + ' + res.smallCans + ' جالون' : ''})</span>
+            </div>
+            ${state.calc.includePutty ? `
+              <div class="flex items-center justify-between">
+                <span style="color: var(--ink-secondary);">المعجون المقترح</span>
+                <span class="font-bold tabular-nums">${res.puttyKg} كجم</span>
+              </div>` : ''}
+            ${state.calc.includePrimer ? `
+              <div class="flex items-center justify-between">
+                <span style="color: var(--ink-secondary);">البرايمر / التأسيس</span>
+                <span class="font-bold tabular-nums">${res.primerLiters} لتر</span>
+              </div>` : ''}
+          </div>
+
+          <div class="p-4 rounded-xl space-y-2 text-sm" style="background: var(--bg-page); border: 1px solid var(--border-soft);">
+            <div class="flex items-center justify-between">
+              <span style="color: var(--ink-secondary);">تكلفة المواد التقديرية</span>
+              <span class="font-semibold tabular-nums">${fmtMoney(res.materialsCost)}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--ink-secondary);">أجرة المصنعية</span>
+              <span class="font-semibold tabular-nums">${fmtMoney(res.laborCost)}</span>
+            </div>
+            <div class="pt-2 border-t flex items-center justify-between text-base font-bold" style="border-color: var(--border-soft); color: var(--sage);">
+              <span>الإجمالي التقديري</span>
+              <span class="tabular-nums">${fmtMoney(res.grandTotal)}</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" id="calcToQuoteBtn" class="btn-sage w-full h-11 rounded-xl text-sm font-semibold">تحويل إلى عرض سعر / فاتورة</button>
+            <button type="button" data-go-atab="settings" class="btn-subtle w-full h-9 rounded-xl text-xs font-medium">تعديل أسعار المتر والمواد من الإعدادات</button>
+          </div>
+        `;
+      }
+
+      /* ---------------- Admin View 3: Quote / Invoice Builder ---------------- */
+      function buildQuoteSummary(q) {
+        const sub = q.items.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
+        const disc = Math.max(0, num(q.discount));
+        const total = Math.max(0, sub - disc);
+        const dep = Math.max(0, num(q.deposit));
+        const remain = Math.max(0, total - dep);
+        return { sub, disc, total, dep, remain };
+      }
+
+      function buildQuoteWhatsAppText(q) {
+        const sum = buildQuoteSummary(q);
+        const lines = [
+          `*عرض سعر — ${state.settings.businessName}*`,
+          `رقم العرض: ${q.number} | التاريخ: ${q.date}`,
+          q.clientName ? `العميل: ${q.clientName}` : '',
+          q.clientAddress ? `العنوان: ${q.clientAddress}` : '',
+          `-------------------------`,
+          ...q.items.map((it, i) => `${i + 1}. ${it.desc} (${it.qty} ${it.unit}) = ${fmtMoney(num(it.qty) * num(it.price))}`),
+          `-------------------------`,
+          `المجموع: ${fmtMoney(sum.sub)}`,
+          sum.disc > 0 ? `الخصم: ${fmtMoney(sum.disc)}` : '',
+          `*الإجمالي النهائي: ${fmtMoney(sum.total)}*`,
+          sum.dep > 0 ? `العربون المدفوع: ${fmtMoney(sum.dep)}` : '',
+          sum.dep > 0 ? `المتبقي عند التسليم: ${fmtMoney(sum.remain)}` : '',
+          q.notes ? `\nملاحظات: ${q.notes}` : '',
+          `\nصالح لمدة ${q.validDays || 7} أيام.\nمع التحية، ${state.settings.ownerName}`
+        ];
+        return lines.filter(Boolean).join('\n');
+      }
+
+      function renderQuoteView() {
+        const q = state.quoteDraft;
+        const sum = buildQuoteSummary(q);
+        const waText = buildQuoteWhatsAppText(q);
+
+        return `
+          <div class="fade-up space-y-6">
+            <div class="no-print flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">إنشاء عرض سعر / فاتورة</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">صمّم العرض وأرسله للعميل مباشرة في واتساب أو اطبعه كـ PDF.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="saveQuoteHistoryBtn" class="btn-subtle h-9 px-3.5 rounded-xl text-xs font-semibold">حفظ بالسجل</button>
+                <button type="button" id="printQuoteBtn" class="btn-primary h-9 px-3.5 rounded-xl text-xs font-semibold">طباعة / PDF</button>
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5 items-start">
+              <!-- Editor Form (hidden when printing) -->
+              <div class="no-print lg:col-span-6 card p-5 space-y-4">
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                  <label class="space-y-1">
+                    <span class="font-bold">رقم العرض</span>
+                    <input id="qNum" value="${esc(q.number)}" class="inp w-full h-9 px-3 text-sm" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">التاريخ</span>
+                    <input id="qDate" type="date" value="${esc(q.date)}" class="inp w-full h-9 px-3 text-sm" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">اسم العميل</span>
+                    <input id="qClient" value="${esc(q.clientName)}" placeholder="أحمد محمد" class="inp w-full h-9 px-3 text-sm" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">جوال العميل (واتساب)</span>
+                    <input id="qPhone" value="${esc(q.clientPhone)}" placeholder="2499xxxxxxxx" class="inp w-full h-9 px-3 text-sm" />
+                  </label>
+                  <label class="space-y-1 sm:col-span-2">
+                    <span class="font-bold">العنوان / الموقع</span>
+                    <input id="qAddress" value="${esc(q.clientAddress)}" placeholder="الخرطوم - حي..." class="inp w-full h-9 px-3 text-sm" />
+                  </label>
+                </div>
+
+                <!-- Line Items -->
+                <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-soft);">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold">بنود العمل</span>
+                    <button type="button" id="addQuoteItemBtn" class="text-xs font-bold hover:underline" style="color: var(--sage);">+ إضافة بند</button>
+                  </div>
+                  <div class="space-y-2">
+                    ${q.items.map((it, idx) => `
+                      <div class="p-2.5 rounded-xl border grid grid-cols-12 gap-2 items-center" style="background: var(--bg-page); border-color: var(--border-soft);">
+                        <input data-qitem="desc" data-qidx="${idx}" value="${esc(it.desc)}" placeholder="وصف البند" class="inp col-span-12 sm:col-span-5 h-8 px-2.5 text-xs" />
+                        <input type="number" step="0.5" min="0" data-qitem="qty" data-qidx="${idx}" value="${it.qty}" class="inp col-span-3 sm:col-span-2 h-8 px-2 text-xs tabular-nums" />
+                        <input data-qitem="unit" data-qidx="${idx}" value="${esc(it.unit)}" placeholder="الوحدة" class="inp col-span-4 sm:col-span-2 h-8 px-2 text-xs" />
+                        <input type="number" min="0" data-qitem="price" data-qidx="${idx}" value="${it.price}" class="inp col-span-4 sm:col-span-2 h-8 px-2 text-xs tabular-nums" />
+                        <button type="button" data-del-qitem="${idx}" class="col-span-1 text-center text-xs font-bold" style="color: var(--danger);">×</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-xs pt-1">
+                  <label class="space-y-1">
+                    <span class="font-bold">خصم</span>
+                    <input id="qDiscount" type="number" min="0" value="${q.discount}" class="inp w-full h-9 px-2.5 text-xs tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">العربون</span>
+                    <input id="qDeposit" type="number" min="0" value="${q.deposit}" class="inp w-full h-9 px-2.5 text-xs tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">الصلاحية (أيام)</span>
+                    <input id="qValid" type="number" min="1" value="${q.validDays}" class="inp w-full h-9 px-2.5 text-xs tabular-nums" />
+                  </label>
+                </div>
+
+                <label class="block space-y-1 text-xs">
+                  <span class="font-bold">ملاحظات إضافية</span>
+                  <textarea id="qNotes" rows="2" class="inp w-full p-2.5 text-xs">${esc(q.notes)}</textarea>
+                </label>
+
+                <div class="flex flex-wrap gap-2 pt-2">
+                  <a id="sendQuoteWaBtn" href="${waUrl(q.clientPhone, waText)}" target="_blank" rel="noopener" class="btn-sage flex-1 h-10 px-4 rounded-xl text-xs font-semibold flex items-center justify-center">
+                    إرسال عبر واتساب
+                  </a>
+                  <button type="button" id="copyQuoteBtn" class="btn-subtle h-10 px-4 rounded-xl text-xs font-semibold">نسخ النص</button>
+                </div>
+              </div>
+
+              <!-- Printable Invoice Preview -->
+              <div id="printInvoiceArea" class="lg:col-span-6 card p-6 sm:p-7 space-y-5">
+                <div class="flex items-start justify-between gap-4 border-b pb-4" style="border-color: var(--border-soft);">
+                  <div>
+                    <div class="text-lg font-bold" style="color: var(--accent);">${esc(state.settings.businessName)}</div>
+                    <div class="text-xs mt-0.5" style="color: var(--ink-muted);">${esc(state.settings.ownerName)} • ${esc(state.settings.city)}</div>
+                    <div class="text-xs mt-0.5 font-mono" style="color: var(--ink-muted);">${esc(state.settings.phone)}</div>
+                  </div>
+                  <div class="text-end text-xs">
+                    <div class="font-bold text-sm" style="color: var(--ink-primary);">عرض سعر / فاتورة</div>
+                    <div class="mt-0.5 font-mono" style="color: var(--ink-muted);">${esc(q.number)}</div>
+                    <div style="color: var(--ink-muted);">${esc(q.date)}</div>
+                  </div>
+                </div>
+
+                ${(q.clientName || q.clientAddress) ? `
+                  <div class="p-3 rounded-xl text-xs space-y-0.5" style="background: var(--bg-page);">
+                    <div class="font-bold">إلى السيد/ة: ${esc(q.clientName || '—')}</div>
+                    ${q.clientAddress ? `<div style="color: var(--ink-secondary);">${esc(q.clientAddress)}</div>` : ''}
+                  </div>
+                ` : ''}
+
+                <table class="w-full text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b" style="border-color: var(--border-soft); color: var(--ink-muted);">
+                      <th class="text-start py-2 font-semibold">البند</th>
+                      <th class="text-center py-2 font-semibold">الكمية</th>
+                      <th class="text-end py-2 font-semibold">الإجمالي</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${q.items.map(it => `
+                      <tr class="border-b" style="border-color: var(--border-soft);">
+                        <td class="py-2.5 font-medium">${esc(it.desc)}</td>
+                        <td class="py-2.5 text-center whitespace-nowrap" style="color: var(--ink-secondary);">${it.qty} ${esc(it.unit)}</td>
+                        <td class="py-2.5 text-end font-semibold tabular-nums whitespace-nowrap">${fmtMoney(num(it.qty) * num(it.price))}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <div class="space-y-1.5 text-xs pt-1">
+                  <div class="flex justify-between"><span style="color: var(--ink-secondary);">المجموع الفرعي</span><span class="tabular-nums">${fmtMoney(sum.sub)}</span></div>
+                  ${sum.disc > 0 ? `<div class="flex justify-between"><span style="color: var(--ink-secondary);">الخصم</span><span class="tabular-nums" style="color: var(--accent);">- ${fmtMoney(sum.disc)}</span></div>` : ''}
+                  <div class="flex justify-between text-base font-bold pt-2 border-t" style="border-color: var(--border-soft); color: var(--sage);">
+                    <span>الإجمالي النهائي</span><span class="tabular-nums">${fmtMoney(sum.total)}</span>
+                  </div>
+                  ${sum.dep > 0 ? `
+                    <div class="flex justify-between pt-1"><span style="color: var(--ink-secondary);">العربون المدفوع</span><span class="tabular-nums">${fmtMoney(sum.dep)}</span></div>
+                    <div class="flex justify-between font-bold"><span style="color: var(--amber);">المتبقي</span><span class="tabular-nums" style="color: var(--amber);">${fmtMoney(sum.remain)}</span></div>
+                  ` : ''}
+                </div>
+
+                ${q.notes ? `<p class="text-xs pt-3 border-t leading-relaxed" style="border-color: var(--border-soft); color: var(--ink-muted);">${esc(q.notes)}</p>` : ''}
+                <div class="text-[11px] text-center pt-2" style="color: var(--ink-muted);">هذا العرض صالح لمدة ${q.validDays || 7} أيام من تاريخ الإصدار.</div>
+              </div>
+            </div>
+
+            ${state.quotes.length ? `
+              <div class="no-print card p-5 space-y-3">
+                <h2 class="font-bold text-sm">العروض المحفوظة (${state.quotes.length})</h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  ${state.quotes.map((sq, idx) => {
+                    const ss = buildQuoteSummary(sq);
+                    return `
+                      <div class="p-3.5 rounded-xl border space-y-2 text-xs" style="background: var(--bg-page); border-color: var(--border-soft);">
+                        <div class="flex justify-between font-bold">
+                          <span>${esc(sq.clientName || 'عميل بدون اسم')}</span>
+                          <span class="font-mono" style="color: var(--ink-muted);">${esc(sq.number)}</span>
+                        </div>
+                        <div class="flex justify-between" style="color: var(--ink-secondary);">
+                          <span>${esc(sq.date)}</span>
+                          <span class="font-bold" style="color: var(--sage);">${fmtMoney(ss.total)}</span>
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                          <button type="button" data-load-quote="${idx}" class="btn-subtle flex-1 h-7 rounded-lg text-[11px] font-semibold">فتح وتعديل</button>
+                          <button type="button" data-del-quote="${idx}" class="px-2.5 h-7 rounded-lg text-[11px] font-semibold" style="color: var(--danger);">حذف</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      /* ---------------- Admin View 4: Projects, Clients & Expenses ---------------- */
+      function renderProjectsView() {
+        const statusMeta = {
+          new: { label: 'طلب جديد', bg: 'var(--accent-soft)', color: 'var(--accent)' },
+          active: { label: 'قيد التنفيذ', bg: 'var(--amber-soft)', color: 'var(--amber)' },
+          done: { label: 'مكتمل', bg: 'var(--sage-soft)', color: 'var(--sage)' },
+          paused: { label: 'مؤجل', bg: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }
+        };
+        const filters = [
+          { id: 'all', label: 'الكل' },
+          { id: 'new', label: 'جديد' },
+          { id: 'active', label: 'قيد التنفيذ' },
+          { id: 'done', label: 'مكتمل' }
+        ];
+        const list = state.projects.filter(p => state.projectFilter === 'all' || p.status === state.projectFilter);
+
+        return `
+          <div class="fade-up space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">إدارة المشاريع والزبائن والمصاريف</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">سجّل مصاريف كل مشروع لتحصل على صافي الربح والمبلغ المتبقي تلقائياً.</p>
+              </div>
+              <button type="button" id="openAddProjectBtn" class="btn-sage h-9 px-4 rounded-xl text-xs font-semibold">+ مشروع جديد</button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${filters.map(f => `
+                <button type="button" data-pfilter="${f.id}" class="h-9 px-4 rounded-full text-xs font-semibold shrink-0 border" style="${state.projectFilter === f.id ? 'background:var(--sage); color:#fff; border-color:var(--sage);' : 'background:var(--bg-surface); color:var(--ink-secondary); border-color:var(--border-soft);'}">${f.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              ${list.length ? list.map(p => {
+                const st = statusMeta[p.status] || statusMeta.new;
+                const expSum = (p.expenses || []).reduce((s, e) => s + num(e.amount), 0);
+                const profit = num(p.agreedTotal) - expSum;
+                const remain = Math.max(0, num(p.agreedTotal) - num(p.paid));
+                return `
+                  <div class="card p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="font-bold text-base">${esc(p.clientName)}</h3>
+                        <div class="text-xs mt-0.5" style="color: var(--ink-muted);">${esc(p.address || '')} ${p.dueDate ? '• موعد: ' + esc(p.dueDate) : ''}</div>
+                      </div>
+                      <select data-pstatus="${esc(p.id)}" class="h-8 px-2.5 rounded-full text-xs font-bold border-0 cursor-pointer" style="background:${st.bg}; color:${st.color};">
+                        <option value="new" ${p.status === 'new' ? 'selected' : ''}>طلب جديد</option>
+                        <option value="active" ${p.status === 'active' ? 'selected' : ''}>قيد التنفيذ</option>
+                        <option value="done" ${p.status === 'done' ? 'selected' : ''}>مكتمل</option>
+                        <option value="paused" ${p.status === 'paused' ? 'selected' : ''}>مؤجل</option>
+                      </select>
+                    </div>
+
+                    <p class="text-xs sm:text-sm" style="color: var(--ink-secondary);">${esc(p.scope)}</p>
+                    ${p.notes ? `<p class="text-xs px-3 py-2 rounded-lg" style="background: var(--bg-page); color: var(--ink-muted);">${esc(p.notes)}</p>` : ''}
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs p-2.5 rounded-xl" style="background: var(--bg-page); border: 1px solid var(--border-soft);">
+                      <div>
+                        <div style="color: var(--ink-muted);">الاتفاق</div>
+                        <div class="font-bold tabular-nums mt-0.5">${fmtMoney(p.agreedTotal)}</div>
+                      </div>
+                      <div>
+                        <div style="color: var(--ink-muted);">المصاريف</div>
+                        <div class="font-bold tabular-nums mt-0.5" style="color: var(--accent);">${fmtMoney(expSum)}</div>
+                      </div>
+                      <div>
+                        <div style="color: var(--ink-muted);">الربح</div>
+                        <div class="font-bold tabular-nums mt-0.5" style="color: var(--sage);">${fmtMoney(profit)}</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                      <span style="color: var(--ink-secondary);">المقبوض: <strong>${fmtMoney(p.paid)}</strong></span>
+                      <span style="color: ${remain > 0 ? 'var(--amber)' : 'var(--sage)'}; font-weight: 700;">${remain > 0 ? 'المتبقي: ' + fmtMoney(remain) : 'مسدّد بالكامل ✓'}</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2 border-t" style="border-color: var(--border-soft);">
+                      <button type="button" data-open-exp="${esc(p.id)}" class="btn-subtle flex-1 h-9 rounded-xl text-xs font-semibold">المصاريف (${(p.expenses || []).length})</button>
+                      <button type="button" data-edit-prj="${esc(p.id)}" class="btn-subtle h-9 px-3.5 rounded-xl text-xs font-semibold">تعديل</button>
+                      <a href="${waUrl(p.phone, `السلام عليكم ${p.clientName}، بخصوص شغل: ${p.scope}`)}" target="_blank" rel="noopener" class="btn-sage h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center">واتساب</a>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `
+                <div class="md:col-span-2 card p-12 text-center space-y-2">
+                  <p class="font-bold text-sm">لا توجد مشاريع في هذا التصنيف حالياً</p>
+                  <p class="text-xs" style="color: var(--ink-muted);">اضغط «+ مشروع جديد» لإضافة عميل أو مشروع.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- Admin View 5: Settings ---------------- */
+      function renderSettingsView() {
+        const s = state.settings;
+        return `
+          <div class="fade-up max-w-2xl space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">إعدادات النشاط والأسعار</h1>
+              <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">اضبط اسم شغلك، رقم الواتساب، العملة، ومتوسط أسعار المتر والمواد المستخدمة في الحاسبة.</p>
+            </div>
+
+            <form id="settingsForm" class="card p-5 sm:p-7 space-y-5">
+              <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                <label class="space-y-1">
+                  <span class="font-bold">اسم النشاط / الورشة</span>
+                  <input id="stName" value="${esc(s.businessName)}" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">اسم المسؤول / الفني</span>
+                  <input id="stOwner" value="${esc(s.ownerName)}" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">رقم الواتساب (مع كود الدولة)</span>
+                  <input id="stPhone" value="${esc(s.phone)}" placeholder="2499xxxxxxxx" class="inp w-full h-10 px-3 text-sm font-mono" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">المدينة / المنطقة</span>
+                  <input id="stCity" value="${esc(s.city)}" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+                <label class="space-y-1 sm:col-span-2">
+                  <span class="font-bold">العملة</span>
+                  <select id="stCurrency" class="inp w-full h-10 px-3 text-sm">
+                    <option value="ج.س" ${s.currency === 'ج.س' ? 'selected' : ''}>جنيه سوداني (ج.س)</option>
+                    <option value="ر.س" ${s.currency === 'ر.س' ? 'selected' : ''}>ريال سعودي (ر.س)</option>
+                    <option value="ج.م" ${s.currency === 'ج.م' ? 'selected' : ''}>جنيه مصري (ج.م)</option>
+                    <option value="د.إ" ${s.currency === 'د.إ' ? 'selected' : ''}>درهم إماراتي (د.إ)</option>
+                    <option value="$" ${s.currency === '$' ? 'selected' : ''}>دولار أمريكي ($)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="pt-4 border-t space-y-3" style="border-color: var(--border-soft);">
+                <h2 class="text-sm font-bold">الأسعار الافتراضية للحاسبة (${esc(s.currency)})</h2>
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                  <label class="space-y-1">
+                    <span class="font-bold">أجرة المصنعية لكل م²</span>
+                    <input id="stLabor" type="number" min="0" value="${s.laborRatePerSqm}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">سعر لتر الدهان</span>
+                    <input id="stPaintPrice" type="number" min="0" value="${s.paintPricePerLiter}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">سعر كجم المعجون</span>
+                    <input id="stPuttyPrice" type="number" min="0" value="${s.puttyPricePerKg}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">سعر لتر البرايمر (التأسيس)</span>
+                    <input id="stPrimerPrice" type="number" min="0" value="${s.primerPricePerLiter}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">تغطية الدهان (م² / لتر)</span>
+                    <input id="stPaintCov" type="number" step="0.5" min="1" value="${s.paintCoverage}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                  <label class="space-y-1">
+                    <span class="font-bold">تغطية المعجون (م² / كجم)</span>
+                    <input id="stPuttyCov" type="number" step="0.5" min="0.5" value="${s.puttyCoverage}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-sage h-11 px-6 rounded-xl text-sm font-semibold">حفظ الإعدادات</button>
+            </form>
+          </div>
+        `;
+      }
+
+      /* ---------------- Master Render ---------------- */
+      function render(scrollTop = false) {
+        syncChrome();
+        const main = document.getElementById('appMain');
+        if (state.mode === 'customer') {
+          if (state.customerTab === 'home') main.innerHTML = renderCustomerHome();
+          else if (state.customerTab === 'portfolio') main.innerHTML = renderPortfolioView();
+          else if (state.customerTab === 'colors') main.innerHTML = renderColorStudio();
+          else if (state.customerTab === 'book') main.innerHTML = renderBookingView();
+        } else {
+          if (state.adminTab === 'dashboard') main.innerHTML = renderAdminDashboard();
+          else if (state.adminTab === 'calc') main.innerHTML = renderCalculatorView();
+          else if (state.adminTab === 'quote') main.innerHTML = renderQuoteView();
+          else if (state.adminTab === 'projects') main.innerHTML = renderProjectsView();
+          else if (state.adminTab === 'settings') main.innerHTML = renderSettingsView();
+        }
+        bindEvents();
+        if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ---------------- Event Binding ---------------- */
+      function bindEvents() {
+        const main = document.getElementById('appMain');
+
+        // Before / After Sliders
+        main.querySelectorAll('[data-ba]').forEach(box => {
+          const range = box.querySelector('.ba-range');
+          if (!range) return;
+          const setPos = (val) => box.style.setProperty('--pos', `${val}%`);
+          setPos(range.value);
+          range.addEventListener('input', () => setPos(range.value));
+        });
+
+        // Navigation shortcuts
+        main.querySelectorAll('[data-go-ctab]').forEach(b => b.addEventListener('click', () => {
+          state.mode = 'customer'; state.customerTab = b.dataset.goCtab;
+          save('lamsa_mode', state.mode); save('lamsa_ctab', state.customerTab);
+          render(true);
+        }));
+        main.querySelectorAll('[data-go-atab]').forEach(b => b.addEventListener('click', () => {
+          state.mode = 'admin'; state.adminTab = b.dataset.goAtab;
+          save('lamsa_mode', state.mode); save('lamsa_atab', state.adminTab);
+          render(true);
+        }));
+
+        // Portfolio events
+        main.querySelectorAll('[data-pcat]').forEach(b => b.addEventListener('click', () => {
+          state.portfolioCat = b.dataset.pcat; render(false);
+        }));
+        main.querySelectorAll('[data-del-work]').forEach(b => b.addEventListener('click', () => {
+          state.portfolio = state.portfolio.filter(p => p.id !== b.dataset.delWork);
+          save('lamsa_portfolio', state.portfolio);
+          toast('تم حذف العمل من المعرض');
+          render(false);
+        }));
+        main.querySelectorAll('[data-want-style]').forEach(b => b.addEventListener('click', () => {
+          state.customerTab = 'book'; save('lamsa_ctab', 'book'); render(true);
+          setTimeout(() => {
+            const notes = document.getElementById('bkNotes');
+            if (notes) notes.value = `أرغب في تنفيذ مشابه لعمل: ${b.dataset.wantStyle}`;
+          }, 50);
+        }));
+
+        const openAddWorkBtn = document.getElementById('openAddWorkBtn');
+        if (openAddWorkBtn) openAddWorkBtn.addEventListener('click', openAddWorkModal);
+
+        // Color Studio events
+        main.querySelectorAll('[data-room]').forEach(b => b.addEventListener('click', () => {
+          state.studio.room = b.dataset.room; render(false);
+        }));
+        main.querySelectorAll('[data-ctarget]').forEach(b => b.addEventListener('click', () => {
+          state.studio.target = b.dataset.ctarget; render(false);
+        }));
+        main.querySelectorAll('[data-swatch]').forEach(b => b.addEventListener('click', () => {
+          state.studio[state.studio.target] = b.dataset.swatch; render(false);
+        }));
+        main.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
+          const pl = PAINT_PALETTES.find(x => x.id === b.dataset.palette);
+          if (pl) {
+            state.studio.main = pl.main;
+            state.studio.accent = pl.accent;
+            state.studio.ceiling = pl.ceiling;
+            state.studio.trim = pl.trim;
+            toast(`تم تطبيق لوحة: ${pl.name}`, 'success');
+            render(false);
+          }
+        }));
+        const cp = document.getElementById('customColorPicker');
+        if (cp) cp.addEventListener('input', () => {
+          state.studio[state.studio.target] = cp.value.toUpperCase(); render(false);
+        });
+        const copyPalBtn = document.getElementById('copyPaletteBtn');
+        if (copyPalBtn) copyPalBtn.addEventListener('click', () => {
+          const txt = `الأساسي: ${state.studio.main} | المميز: ${state.studio.accent} | السقف: ${state.studio.ceiling} | الإطارات: ${state.studio.trim}`;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          toast('تم نسخ أكواد الألوان', 'success');
+        });
+
+        // Booking form
+        const bkForm = document.getElementById('bookingForm');
+        if (bkForm) bkForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('bkName').value.trim();
+          const phone = document.getElementById('bkPhone').value.trim();
+          const address = document.getElementById('bkAddress').value.trim();
+          const service = document.getElementById('bkService').value;
+          const dueDate = document.getElementById('bkDate').value;
+          const notes = document.getElementById('bkNotes').value.trim();
+          if (!name || !phone) return;
+          state.projects.unshift({
+            id: 'prj-' + Date.now(),
+            clientName: name,
+            phone,
+            address,
+            scope: `طلب معاينة: ${service}`,
+            status: 'new',
+            agreedTotal: 0,
+            paid: 0,
+            dueDate,
+            notes,
+            expenses: []
+          });
+          save('lamsa_projects', state.projects);
+          bkForm.reset();
+          syncChrome();
+          toast('تم استلام طلب المعاينة وإضافته في لوحة الإدارة!', 'success');
+          const msg = `مرحباً ${state.settings.ownerName}، أنا ${name}. أطلب معاينة لخدمة: ${service}\nالموقع: ${address}\nالموعد المفضّل: ${dueDate}\n${notes ? 'ملاحظات: ' + notes : ''}`;
+          openModal(`
+            <div class="space-y-4 text-center">
+              <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl" style="background: var(--sage-soft); color: var(--sage);">✓</div>
+              <h3 class="text-lg font-bold">تم تسجيل طلبك بنجاح!</h3>
+              <p class="text-xs sm:text-sm" style="color: var(--ink-secondary);">يمكنك الآن إرسال نفس التفاصيل مباشرة عبر واتساب لتأكيد الموعد سريعاً.</p>
+              <div class="flex flex-col gap-2">
+                <a href="${waUrl(state.settings.phone, msg)}" target="_blank" rel="noopener" class="btn-sage h-11 rounded-xl text-sm font-semibold flex items-center justify-center">فتح وإرسال عبر واتساب</a>
+                <button type="button" onclick="document.getElementById('modalRoot').classList.add('hidden')" class="btn-subtle h-10 rounded-xl text-xs font-semibold">إغلاق</button>
+              </div>
+            </div>
+          `);
+        });
+
+        // Calculator events
+        const addRoomBtn = document.getElementById('addRoomBtn');
+        if (addRoomBtn) addRoomBtn.addEventListener('click', () => {
+          state.calc.rooms.push({ id: 'r-' + Date.now(), name: `غرفة ${state.calc.rooms.length + 1}`, length: 4, width: 3.5, height: 3, doors: 1, windows: 1, ceiling: false });
+          save('lamsa_calc', state.calc); render(false);
+        });
+        const updateCalcSummary = () => {
+          save('lamsa_calc', state.calc);
+          const box = document.getElementById('calcSummaryBox');
+          const res = computeCalc();
+          if (box) {
+            box.innerHTML = renderCalcSummaryInner(res);
+            bindCalcSummaryBtns();
+          }
+          res.roomDetails.forEach((rd, idx) => {
+            const card = main.querySelector(`[data-room-idx="${idx}"]`);
+            if (!card) return;
+            const badge = card.querySelector('span');
+            if (badge) badge.textContent = `${rd.totalArea.toFixed(1)} م²`;
+          });
+        };
+        const bindCalcSummaryBtns = () => {
+          const toQ = document.getElementById('calcToQuoteBtn');
+          if (toQ) toQ.addEventListener('click', () => {
+            const r = computeCalc();
+            const items = [];
+            if (state.calc.includePutty && r.puttyKg > 0) items.push({ id: 'qi-putty', desc: `معجون تأسيس وصنفرة (${r.totalArea.toFixed(0)} م²)`, qty: r.puttyKg, unit: 'كجم', price: state.settings.puttyPricePerKg });
+            if (state.calc.includePrimer && r.primerLiters > 0) items.push({ id: 'qi-prim', desc: 'برايمر وتأسيس جدران', qty: r.primerLiters, unit: 'لتر', price: state.settings.primerPricePerLiter });
+            items.push({ id: 'qi-pnt', desc: `دهان تشطيب نهائي (${r.coats} أوجه)`, qty: r.paintLiters, unit: 'لتر', price: state.settings.paintPricePerLiter });
+            items.push({ id: 'qi-lab', desc: `أجرة مصنعية وتنفيذ (${r.totalArea.toFixed(1)} م²)`, qty: Number(r.totalArea.toFixed(1)), unit: 'م²', price: state.settings.laborRatePerSqm });
+            state.quoteDraft.items = items;
+            state.quoteDraft.number = 'Q-' + String(Math.floor(1000 + Math.random() * 9000));
+            state.quoteDraft.date = todayISO();
+            save('lamsa_qdraft', state.quoteDraft);
+            state.adminTab = 'quote'; save('lamsa_atab', 'quote');
+            toast('تم تحويل الحساب إلى عرض سعر جاهز!', 'success');
+            render(true);
+          });
+          main.querySelectorAll('#calcSummaryBox [data-go-atab]').forEach(b => b.addEventListener('click', () => {
+            state.adminTab = b.dataset.goAtab; save('lamsa_atab', state.adminTab); render(true);
+          }));
+        };
+        bindCalcSummaryBtns();
+
+        const calcCoats = document.getElementById('calcCoats');
+        if (calcCoats) calcCoats.addEventListener('change', () => { state.calc.coats = Number(calcCoats.value); updateCalcSummary(); });
+        const calcPutty = document.getElementById('calcPutty');
+        if (calcPutty) calcPutty.addEventListener('change', () => { state.calc.includePutty = calcPutty.checked; updateCalcSummary(); });
+        const calcPrimer = document.getElementById('calcPrimer');
+        if (calcPrimer) calcPrimer.addEventListener('change', () => { state.calc.includePrimer = calcPrimer.checked; updateCalcSummary(); });
+
+        main.querySelectorAll('[data-rfield]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.dataset.ridx);
+            const f = inp.dataset.rfield;
+            state.calc.rooms[idx][f] = f === 'name' ? inp.value : num(inp.value);
+            updateCalcSummary();
+          });
+        });
+        main.querySelectorAll('[data-rcheck]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            state.calc.rooms[Number(chk.dataset.ridx)][chk.dataset.rcheck] = chk.checked;
+            updateCalcSummary();
+          });
+        });
+        main.querySelectorAll('[data-del-room]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.calc.rooms.splice(Number(b.dataset.delRoom), 1);
+            save('lamsa_calc', state.calc); render(false);
+          });
+        });
+
+        // Quote events
+        const syncQuotePreviewOnly = () => {
+          save('lamsa_qdraft', state.quoteDraft);
+          const q = state.quoteDraft;
+          const waBtn = document.getElementById('sendQuoteWaBtn');
+          if (waBtn) waBtn.href = waUrl(q.clientPhone, buildQuoteWhatsAppText(q));
+          const area = document.getElementById('printInvoiceArea');
+          if (area) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = renderQuoteView();
+            const fresh = tmp.querySelector('#printInvoiceArea');
+            if (fresh) area.innerHTML = fresh.innerHTML;
+          }
+        };
+        const qBind = (id, key, isNum = false) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', () => {
+            state.quoteDraft[key] = isNum ? num(el.value) : el.value;
+            syncQuotePreviewOnly();
+          });
+        };
+        qBind('qNum', 'number');
+        qBind('qDate', 'date');
+        qBind('qClient', 'clientName');
+        qBind('qPhone', 'clientPhone');
+        qBind('qAddress', 'clientAddress');
+        qBind('qDiscount', 'discount', true);
+        qBind('qDeposit', 'deposit', true);
+        qBind('qValid', 'validDays', true);
+        qBind('qNotes', 'notes');
+
+        main.querySelectorAll('[data-qitem]').forEach(el => {
+          el.addEventListener('input', () => {
+            const idx = Number(el.dataset.qidx);
+            const f = el.dataset.qitem;
+            state.quoteDraft.items[idx][f] = (f === 'qty' || f === 'price') ? num(el.value) : el.value;
+            syncQuotePreviewOnly();
+          });
+        });
+        main.querySelectorAll('[data-del-qitem]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.quoteDraft.items.splice(Number(b.dataset.delQitem), 1);
+            save('lamsa_qdraft', state.quoteDraft); render(false);
+          });
+        });
+        const addQItem = document.getElementById('addQuoteItemBtn');
+        if (addQItem) addQItem.addEventListener('click', () => {
+          state.quoteDraft.items.push({ id: 'qi-' + Date.now(), desc: 'بند عمل جديد', qty: 1, unit: 'شامل', price: 0 });
+          save('lamsa_qdraft', state.quoteDraft); render(false);
+        });
+        const copyQ = document.getElementById('copyQuoteBtn');
+        if (copyQ) copyQ.addEventListener('click', () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(buildQuoteWhatsAppText(state.quoteDraft)).catch(() => {});
+          toast('تم نسخ عرض السعر للواتساب!', 'success');
+        });
+        const printQ = document.getElementById('printQuoteBtn');
+        if (printQ) printQ.addEventListener('click', () => window.print());
+        const saveQ = document.getElementById('saveQuoteHistoryBtn');
+        if (saveQ) saveQ.addEventListener('click', () => {
+          state.quotes.unshift(JSON.parse(JSON.stringify(state.quoteDraft)));
+          save('lamsa_quotes', state.quotes);
+          toast('تم حفظ العرض في السجل!', 'success');
+          render(false);
+        });
+        main.querySelectorAll('[data-load-quote]').forEach(b => b.addEventListener('click', () => {
+          state.quoteDraft = JSON.parse(JSON.stringify(state.quotes[Number(b.dataset.loadQuote)]));
+          save('lamsa_qdraft', state.quoteDraft);
+          toast('تم فتح العرض للتعديل');
+          render(true);
+        }));
+        main.querySelectorAll('[data-del-quote]').forEach(b => b.addEventListener('click', () => {
+          state.quotes.splice(Number(b.dataset.delQuote), 1);
+          save('lamsa_quotes', state.quotes); render(false);
+        }));
+
+        // Projects events
+        main.querySelectorAll('[data-pfilter]').forEach(b => b.addEventListener('click', () => {
+          state.projectFilter = b.dataset.pfilter; render(false);
+        }));
+        main.querySelectorAll('[data-pstatus]').forEach(sel => sel.addEventListener('change', () => {
+          const p = state.projects.find(x => x.id === sel.dataset.pstatus);
+          if (p) { p.status = sel.value; save('lamsa_projects', state.projects); toast('تم تحديث حالة المشروع'); render(false); }
+        }));
+        const addPrjBtn = document.getElementById('openAddProjectBtn');
+        if (addPrjBtn) addPrjBtn.addEventListener('click', () => openProjectModal(null));
+        main.querySelectorAll('[data-edit-prj]').forEach(b => b.addEventListener('click', () => {
+          openProjectModal(state.projects.find(x => x.id === b.dataset.editPrj));
+        }));
+        main.querySelectorAll('[data-open-exp]').forEach(b => b.addEventListener('click', () => {
+          openExpensesModal(b.dataset.openExp);
+        }));
+
+        // Settings form
+        const stForm = document.getElementById('settingsForm');
+        if (stForm) stForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.settings = {
+            businessName: document.getElementById('stName').value.trim() || DEFAULT_SETTINGS.businessName,
+            ownerName: document.getElementById('stOwner').value.trim() || DEFAULT_SETTINGS.ownerName,
+            phone: document.getElementById('stPhone').value.trim(),
+            city: document.getElementById('stCity').value.trim(),
+            currency: document.getElementById('stCurrency').value,
+            laborRatePerSqm: num(document.getElementById('stLabor').value),
+            paintPricePerLiter: num(document.getElementById('stPaintPrice').value),
+            puttyPricePerKg: num(document.getElementById('stPuttyPrice').value),
+            primerPricePerLiter: num(document.getElementById('stPrimerPrice').value),
+            paintCoverage: Math.max(1, num(document.getElementById('stPaintCov').value, 10)),
+            puttyCoverage: Math.max(0.5, num(document.getElementById('stPuttyCov').value, 3.5))
+          };
+          save('lamsa_settings', state.settings);
+          toast('تم حفظ الإعدادات بنجاح!', 'success');
+          render(false);
+        });
+      }
+
+      /* ---------------- Modals ---------------- */
+      function openAddWorkModal() {
+        openModal(`
+          <form id="addWorkForm" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">إضافة عمل جديد للمعرض</h3>
+              <button type="button" id="closeModalX" class="w-8 h-8 rounded-full btn-subtle">×</button>
+            </div>
+            <div class="space-y-3 text-xs">
+              <label class="block space-y-1">
+                <span class="font-bold">عنوان العمل</span>
+                <input id="wkTitle" required placeholder="مثال: تشطيب شقة مودرن بالرياض" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="space-y-1">
+                  <span class="font-bold">التصنيف</span>
+                  <select id="wkCat" class="inp w-full h-10 px-3 text-sm">
+                    <option>صالات</option><option>غرف نوم</option><option>مجالس</option><option>ديكورات</option><option>واجهات</option>
+                  </select>
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">المساحة</span>
+                  <input id="wkArea" placeholder="32 م²" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">الموقع</span>
+                  <input id="wkLoc" placeholder="حي المعمورة" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">مدة التنفيذ</span>
+                  <input id="wkDur" placeholder="3 أيام" class="inp w-full h-10 px-3 text-sm" />
+                </label>
+              </div>
+              <label class="block space-y-1">
+                <span class="font-bold">وصف الدهان والألوان</span>
+                <input id="wkSpec" placeholder="مثال: بلاستيك مط كريمي + جدار مريمي" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="space-y-1">
+                  <span class="font-bold">صورة قبل (اختياري)</span>
+                  <input id="wkBeforeFile" type="file" accept="image/*" class="inp w-full p-1.5 text-[11px]" />
+                </label>
+                <label class="space-y-1">
+                  <span class="font-bold">صورة بعد (اختياري)</span>
+                  <input id="wkAfterFile" type="file" accept="image/*" class="inp w-full p-1.5 text-[11px]" />
+                </label>
+              </div>
+              <p class="text-[11px]" style="color: var(--ink-muted);">إذا لم ترفع صوراً، سيتم استخدام معاينة معمارية تفاعلية تلقائياً.</p>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="btn-primary flex-1 h-10 rounded-xl text-sm font-semibold">حفظ في المعرض</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('closeModalX').addEventListener('click', closeModal);
+        const readImg = (file) => new Promise((resolve) => {
+          if (!file) return resolve(null);
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxW = 720;
+              const scale = Math.min(1, maxW / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.onerror = () => resolve(null);
+            img.src = reader.result;
+          };
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('addWorkForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const beforeImg = await readImg(document.getElementById('wkBeforeFile').files[0]);
+          const afterImg = await readImg(document.getElementById('wkAfterFile').files[0]);
+          state.portfolio.unshift({
+            id: 'pf-' + Date.now(),
+            title: document.getElementById('wkTitle').value.trim(),
+            category: document.getElementById('wkCat').value,
+            area: document.getElementById('wkArea').value.trim(),
+            location: document.getElementById('wkLoc').value.trim() || state.settings.city,
+            duration: document.getElementById('wkDur').value.trim(),
+            paintSpec: document.getElementById('wkSpec').value.trim(),
+            room: document.getElementById('wkCat').value === 'غرف نوم' ? 'bedroom' : (document.getElementById('wkCat').value === 'مجالس' ? 'majlis' : 'living'),
+            main: state.studio.main,
+            accent: state.studio.accent,
+            ceiling: state.studio.ceiling,
+            trim: state.studio.trim,
+            beforeImg,
+            afterImg
+          });
+          save('lamsa_portfolio', state.portfolio);
+          closeModal();
+          toast('تمت إضافة العمل للمعرض!', 'success');
+          render(false);
+        });
+      }
+
+      function openProjectModal(project) {
+        const isEdit = Boolean(project);
+        const p = project || { clientName: '', phone: '', address: '', scope: '', status: 'active', agreedTotal: 0, paid: 0, dueDate: todayISO(), notes: '' };
+        openModal(`
+          <form id="prjForm" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">${isEdit ? 'تعديل المشروع' : 'إضافة مشروع جديد'}</h3>
+              <button type="button" id="closeModalX" class="w-8 h-8 rounded-full btn-subtle">×</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1">
+                <span class="font-bold">اسم الزبون</span>
+                <input id="pmName" required value="${esc(p.clientName)}" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold">رقم الجوال</span>
+                <input id="pmPhone" value="${esc(p.phone)}" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="font-bold">العنوان</span>
+                <input id="pmAddr" value="${esc(p.address)}" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="font-bold">وصف الشغل</span>
+                <input id="pmScope" required value="${esc(p.scope)}" placeholder="دهان شقة 3 غرف + صالة" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold">قيمة الاتفاق</span>
+                <input id="pmTotal" type="number" min="0" value="${p.agreedTotal}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold">المبلغ المقبوض</span>
+                <input id="pmPaid" type="number" min="0" value="${p.paid}" class="inp w-full h-10 px-3 text-sm tabular-nums" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold">الحالة</span>
+                <select id="pmStatus" class="inp w-full h-10 px-3 text-sm">
+                  <option value="new" ${p.status === 'new' ? 'selected' : ''}>طلب جديد</option>
+                  <option value="active" ${p.status === 'active' ? 'selected' : ''}>قيد التنفيذ</option>
+                  <option value="done" ${p.status === 'done' ? 'selected' : ''}>مكتمل</option>
+                  <option value="paused" ${p.status === 'paused' ? 'selected' : ''}>مؤجل</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold">تاريخ التسليم/المعاينة</span>
+                <input id="pmDate" type="date" value="${esc(p.dueDate)}" class="inp w-full h-10 px-3 text-sm" />
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="font-bold">ملاحظات</span>
+                <textarea id="pmNotes" rows="2" class="inp w-full p-2.5 text-sm">${esc(p.notes)}</textarea>
+              </label>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="btn-sage flex-1 h-10 rounded-xl text-sm font-semibold">حفظ</button>
+              ${isEdit ? `<button type="button" id="deletePrjBtn" class="btn-subtle h-10 px-4 rounded-xl text-xs font-bold" style="color: var(--danger);">حذف المشروع</button>` : ''}
+            </div>
+          </form>
+        `);
+        document.getElementById('closeModalX').addEventListener('click', closeModal);
+        const delBtn = document.getElementById('deletePrjBtn');
+        if (delBtn) delBtn.addEventListener('click', () => {
+          state.projects = state.projects.filter(x => x.id !== project.id);
+          save('lamsa_projects', state.projects);
+          closeModal(); toast('تم حذف المشروع'); render(false);
+        });
+        document.getElementById('prjForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = {
+            clientName: document.getElementById('pmName').value.trim(),
+            phone: document.getElementById('pmPhone').value.trim(),
+            address: document.getElementById('pmAddr').value.trim(),
+            scope: document.getElementById('pmScope').value.trim(),
+            agreedTotal: num(document.getElementById('pmTotal').value),
+            paid: num(document.getElementById('pmPaid').value),
+            status: document.getElementById('pmStatus').value,
+            dueDate: document.getElementById('pmDate').value,
+            notes: document.getElementById('pmNotes').value.trim()
+          };
+          if (isEdit) {
+            Object.assign(project, data);
+          } else {
+            state.projects.unshift({ id: 'prj-' + Date.now(), ...data, expenses: [] });
+          }
+          save('lamsa_projects', state.projects);
+          closeModal();
+          toast(isEdit ? 'تم تحديث بيانات المشروع' : 'تمت إضافة المشروع بنجاح!', 'success');
+          render(false);
+        });
+      }
+
+      function openExpensesModal(projectId) {
+        const p = state.projects.find(x => x.id === projectId);
+        if (!p) return;
+        const expenses = p.expenses || [];
+        const totalExp = expenses.reduce((s, e) => s + num(e.amount), 0);
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-bold">مصاريف: ${esc(p.clientName)}</h3>
+                <p class="text-xs" style="color: var(--ink-muted);">الإجمالي: ${fmtMoney(totalExp)} • صافي الربح: <strong style="color: var(--sage);">${fmtMoney(num(p.agreedTotal) - totalExp)}</strong></p>
+              </div>
+              <button type="button" id="closeModalX" class="w-8 h-8 rounded-full btn-subtle">×</button>
+            </div>
+
+            <form id="expForm" class="grid grid-cols-12 gap-2 text-xs">
+              <input id="exLabel" required placeholder="بيان المصروف (معجون، أجرة...)" class="inp col-span-6 h-10 px-3 text-sm" />
+              <input id="exAmt" type="number" min="1" required placeholder="المبلغ" class="inp col-span-4 h-10 px-2.5 text-sm tabular-nums" />
+              <button type="submit" class="btn-sage col-span-2 h-10 rounded-xl font-bold">+</button>
+            </form>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+              ${expenses.length ? expenses.map(ex => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs" style="background: var(--bg-page); border-color: var(--border-soft);">
+                  <div>
+                    <div class="font-bold">${esc(ex.label)}</div>
+                    <div style="color: var(--ink-muted);">${esc(ex.date)}</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-bold tabular-nums" style="color: var(--accent);">${fmtMoney(ex.amount)}</span>
+                    <button type="button" data-del-exp="${esc(ex.id)}" class="font-bold" style="color: var(--danger);">×</button>
+                  </div>
+                </div>
+              `).join('') : `<p class="text-xs text-center py-6" style="color: var(--ink-muted);">لم يتم تسجيل أي مصاريف بعد.</p>`}
+            </div>
+          </div>
+        `);
+        document.getElementById('closeModalX').addEventListener('click', closeModal);
+        document.getElementById('expForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          p.expenses = p.expenses || [];
+          p.expenses.unshift({
+            id: 'ex-' + Date.now(),
+            label: document.getElementById('exLabel').value.trim(),
+            amount: num(document.getElementById('exAmt').value),
+            date: todayISO()
+          });
+          save('lamsa_projects', state.projects);
+          render(false);
+          openExpensesModal(projectId);
+        });
+        document.querySelectorAll('[data-del-exp]').forEach(b => b.addEventListener('click', () => {
+          p.expenses = (p.expenses || []).filter(x => x.id !== b.dataset.delExp);
+          save('lamsa_projects', state.projects);
+          render(false);
+          openExpensesModal(projectId);
+        }));
+      }
+
+      /* ---------------- Static Listeners ---------------- */
+      document.getElementById('brandBtn').addEventListener('click', () => {
+        state.mode = 'customer'; state.customerTab = 'home';
+        save('lamsa_mode', 'customer'); save('lamsa_ctab', 'home');
+        render(true);
+      });
+
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          save('lamsa_mode', state.mode);
+          render(true);
+        });
+      });
+
+      document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      /* ---------------- Boot ---------------- */
+      render(false);
+    })();
+  </script>
+</body>
+</html>
