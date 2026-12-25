@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لمسة | للنقاشة والديكور الداخلي</title>
   <meta name="description" content="تطبيق متكامل لأعمال النقاشة والديكور: معرض أعمال قبل وبعد، منسّق ألوان تفاعلي، حاسبة دهان ومعجون، عروض أسعار جاهزة للواتساب، وإدارة المشاريع والأرباح." />
+  <meta name="theme-color" content="#B35C3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="لمسة للديكور" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="لمسة للديكور والنقاشة — صبري علي عبدالله" />
+  <meta property="og:description" content="معرض أعمال قبل وبعد، منسّق ألوان تفاعلي، حجز معاينة، وحاسبة دهان ومعجون." />
+  <meta property="og:image" content="https://sabrey11.github.io/lamsa-decor/icons/icon-512.png" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -258,8 +270,15 @@
         </span>
       </button>
 
-      <!-- Dual Mode Switcher -->
-      <div class="mode-switch flex items-center gap-0.5 text-xs font-semibold shrink-0" role="tablist" aria-label="وضع التطبيق">
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- PWA Install Button (auto-shown when installable or on browser) -->
+        <button type="button" id="installPwaBtn" class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold btn-subtle" title="تثبيت التطبيق على الشاشة الرئيسية">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>تثبيت</span>
+        </button>
+
+        <!-- Dual Mode Switcher -->
+        <div class="mode-switch flex items-center gap-0.5 text-xs font-semibold shrink-0" role="tablist" aria-label="وضع التطبيق">
         <button type="button" data-mode="customer" class="mode-btn px-3 sm:px-4 h-8 flex items-center gap-1.5">
           <span class="hidden sm:inline">واجهة</span>
           <span>الزبائن</span>
@@ -269,6 +288,7 @@
           <span>الإدارة</span>
           <span id="newRequestsDot" class="hidden w-2 h-2 rounded-full" style="background: var(--accent);"></span>
         </button>
+        </div>
       </div>
     </div>
 
@@ -2665,6 +2685,117 @@
 
       document.getElementById('modalBackdrop').addEventListener('click', closeModal);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      /* ---------------- PWA Registration & Install Prompt ---------------- */
+      let deferredInstallPrompt = null;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installBtn = document.getElementById('installPwaBtn');
+      const mobileBanner = document.createElement('div');
+      mobileBanner.id = 'pwaInstallBanner';
+      mobileBanner.className = 'no-print hidden sm:hidden max-w-6xl mx-auto px-4 pt-3';
+      mobileBanner.innerHTML = `
+        <div class="card px-3.5 py-2.5 flex items-center justify-between gap-2.5" style="background: var(--accent-soft); border-color: rgba(179,92,62,0.28);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="icons/icon-192.png" alt="لمسة" class="w-9 h-9 rounded-xl shrink-0" />
+            <div class="leading-tight min-w-0">
+              <div class="text-xs font-bold truncate" style="color: var(--ink-primary);">ثبّت تطبيق لمسة على جوالك</div>
+              <div class="text-[11px] truncate" style="color: var(--ink-secondary);">يفتح بسرعة وبدون متصفح</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="mobileInstallBtn" class="btn-primary h-8 px-3 rounded-lg text-xs font-semibold">تثبيت</button>
+            <button type="button" id="dismissInstallBtn" class="w-7 h-7 rounded-lg text-sm font-bold" style="color: var(--ink-muted);" aria-label="إغلاق">×</button>
+          </div>
+        </div>
+      `;
+
+      const mainEl = document.getElementById('appMain');
+      mainEl.parentNode.insertBefore(mobileBanner, mainEl);
+
+      function showInstallGuide() {
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <img src="icons/icon-192.png" alt="لمسة" class="w-10 h-10 rounded-xl" />
+                <h3 class="text-base font-bold">تثبيت تطبيق لمسة</h3>
+              </div>
+              <button type="button" id="closePwaGuide" class="w-8 h-8 rounded-full btn-subtle font-bold">×</button>
+            </div>
+            ${isIOS ? `
+              <ol class="space-y-2.5 text-sm leading-relaxed list-decimal list-inside" style="color: var(--ink-secondary);">
+                <li>اضغط على زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.</li>
+                <li>اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</li>
+                <li>اضغط <strong>«إضافة»</strong> وستظهر أيقونة لمسة على شاشة جوالك!</li>
+              </ol>
+            ` : `
+              <ol class="space-y-2.5 text-sm leading-relaxed list-decimal list-inside" style="color: var(--ink-secondary);">
+                <li>اضغط على قائمة المتصفح <strong>(⋮ الثلاث نقاط)</strong> أعلى الشاشة.</li>
+                <li>اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
+                <li>اضغط <strong>تثبيت</strong> ليفتح بشاشة كاملة مثل تطبيقات المتجر!</li>
+              </ol>
+            `}
+            <button type="button" id="okPwaGuide" class="btn-primary w-full h-10 rounded-xl text-sm font-semibold">فهمت</button>
+          </div>
+        `);
+        document.getElementById('closePwaGuide').addEventListener('click', closeModal);
+        document.getElementById('okPwaGuide').addEventListener('click', closeModal);
+      }
+
+      async function triggerInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            toast('جاري تثبيت تطبيق لمسة على جهازك! 🎉', 'success');
+            if (installBtn) installBtn.classList.add('hidden');
+            mobileBanner.classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          showInstallGuide();
+        }
+      }
+
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('sm:inline-flex');
+      } else {
+        if (!load('lamsa_pwa_dismissed', false)) {
+          mobileBanner.classList.remove('hidden');
+        }
+        if (installBtn) installBtn.addEventListener('click', triggerInstall);
+        document.getElementById('mobileInstallBtn').addEventListener('click', triggerInstall);
+        document.getElementById('dismissInstallBtn').addEventListener('click', () => {
+          mobileBanner.classList.add('hidden');
+          save('lamsa_pwa_dismissed', true);
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone && !load('lamsa_pwa_dismissed', false)) {
+          mobileBanner.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        mobileBanner.classList.add('hidden');
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('sm:inline-flex');
+        }
+        toast('تم تثبيت تطبيق لمسة بنجاح! 📱', 'success');
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
 
       /* ---------------- Boot ---------------- */
       render(false);

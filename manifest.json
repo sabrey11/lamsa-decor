@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "لمسة للديكور والنقاشة — صبري علي عبدالله",
+  "short_name": "لمسة للديكور",
+  "description": "معرض أعمال قبل وبعد، منسّق ألوان الجدران، حاسبة الدهان والمعجون، عروض أسعار واتساب، وإدارة المشاريع والأرباح.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F6F2",
+  "theme_color": "#B35C3E",
+  "categories": [
+    "business",
+    "lifestyle",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
