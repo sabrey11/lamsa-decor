@@ -706,6 +706,72 @@
         }
       ];
 
+      const GALLERY_PHOTOS = [
+        {
+          id: 'gl-real-1',
+          type: 'real',
+          category: 'ديكورات',
+          title: 'تشطيب جدار موف ورمادي مع سقف جبس',
+          desc: 'أعمال دهان وتأسيس وتوزيع إضاءة سبوت لايت للسقف الدائري (أثناء اللمسات الأخيرة).',
+          src: 'images/work-purple-ceiling.jpg',
+          aspect: '4/3'
+        },
+        {
+          id: 'gl-real-2',
+          type: 'real',
+          category: 'ديكورات',
+          title: 'سقف دائري مع صرة جبسية وإضاءة موف',
+          desc: 'تشطيب زاوية النافذة والباب باللون الموف الداكن المتناغم مع السقف الرمادي والجبس.',
+          src: 'images/work-purple-medallion.jpg',
+          aspect: '4/3'
+        },
+        {
+          id: 'gl-idea-1',
+          type: 'idea',
+          category: 'صالات',
+          title: 'صالة بأخضر زيتوني وقوس معماري',
+          desc: 'فكرة تنسيق لون زيتوني مط هادئ مع قوس جبسي وخشب دافئ.',
+          src: 'images/idea-olive-arch.jpg',
+          aspect: '3/4'
+        },
+        {
+          id: 'gl-idea-2',
+          type: 'idea',
+          category: 'صالات',
+          title: 'جدار فحمي مط مع لمسات صفراء خردلية',
+          desc: 'فكرة تباين جريء بين الجدار الفحمي المط والإضاءة الدافئة والأثاث الخردلي.',
+          src: 'images/idea-charcoal-mustard.jpg',
+          aspect: '3/4'
+        },
+        {
+          id: 'gl-idea-3',
+          type: 'idea',
+          category: 'صالات',
+          title: 'تناغم الفحمي المط مع التيراكوتا الدافئ',
+          desc: 'فكرة طلاء حديث يجمع التيراكوتا الدافئ مع جدار فحمي لإبراز اللوحات.',
+          src: 'images/idea-terracotta-charcoal.jpg',
+          aspect: '3/4'
+        },
+        {
+          id: 'gl-idea-4',
+          type: 'idea',
+          category: 'مجالس',
+          title: 'جدار عنابي فاخر مع بانوهات جدارية',
+          desc: 'فكرة تشطيب بانوهات جدارية بلون عنابي عميق متوازن مع كنب بيج هادئ.',
+          src: 'images/idea-burgundy-panel.jpg',
+          aspect: '3/4'
+        },
+        {
+          id: 'gl-idea-5',
+          type: 'idea',
+          category: 'صالات',
+          title: 'جدار برقوقي داكن بتصميم عصري',
+          desc: 'فكرة استخدام اللون البرقوقي الغني كجدار مميز مع إضاءة سقف دافئة.',
+          src: 'images/idea-plum-modern.jpg',
+          aspect: '3/4'
+        }
+      ];
+
       const SEED_PROJECTS = [
         {
           id: 'prj-1',
@@ -988,6 +1054,38 @@
               </div>
             </section>
 
+            <!-- Featured Real Photos Teaser -->
+            <section class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl sm:text-2xl font-bold" style="color: var(--ink-primary);">من المعرض وأفكار الألوان</h2>
+                <button type="button" data-go-ctab="portfolio" class="text-xs sm:text-sm font-semibold hover:underline" style="color: var(--accent);">عرض الكل ←</button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                ${GALLERY_PHOTOS.slice(0, 2).map(ph => `
+                  <button type="button" data-lightbox="${esc(ph.id)}" class="card overflow-hidden text-start card-hover group">
+                    <div class="relative aspect-[4/3] overflow-hidden" style="background: var(--bg-subtle);">
+                      <img src="${ph.src}" alt="${esc(ph.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                      <span class="absolute top-2 start-2 px-2 py-0.5 rounded-full text-[11px] font-bold text-white" style="background: var(--sage);">عمل منفّذ</span>
+                    </div>
+                    <div class="p-3">
+                      <div class="text-xs font-bold line-clamp-1" style="color: var(--ink-primary);">${esc(ph.title)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+                ${GALLERY_PHOTOS.slice(2, 4).map(ph => `
+                  <button type="button" data-lightbox="${esc(ph.id)}" class="card overflow-hidden text-start card-hover group">
+                    <div class="relative aspect-[4/3] overflow-hidden" style="background: var(--bg-subtle);">
+                      <img src="${ph.src}" alt="${esc(ph.title)}" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                      <span class="absolute top-2 start-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/60 text-white">فكرة لون</span>
+                    </div>
+                    <div class="p-3">
+                      <div class="text-xs font-bold line-clamp-1" style="color: var(--ink-primary);">${esc(ph.title)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
             <!-- Ready Palettes Teaser -->
             <section class="card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5" style="background: linear-gradient(135deg, #FFFFFF 0%, #F7EFE7 100%);">
               <div class="space-y-1.5">
@@ -1002,15 +1100,29 @@
 
       /* ---------------- Customer View 2: Portfolio (Before / After + Real Upload) ---------------- */
       function renderPortfolioView() {
-        const cats = ['الكل', 'صالات', 'غرف نوم', 'مجالس', 'ديكورات', 'واجهات'];
-        const list = state.portfolio.filter(p => state.portfolioCat === 'الكل' || p.category === state.portfolioCat);
+        const cats = ['الكل', 'أعمال منفذة', 'أفكار ألوان', 'قبل وبعد', 'صالات', 'غرف نوم', 'مجالس', 'ديكورات', 'واجهات'];
+        const cat = state.portfolioCat;
+
+        const matchPhoto = (ph) => {
+          if (cat === 'الكل') return true;
+          if (cat === 'أعمال منفذة') return ph.type === 'real';
+          if (cat === 'أفكار ألوان') return ph.type === 'idea';
+          if (cat === 'قبل وبعد') return false;
+          return ph.category === cat;
+        };
+
+        const realPhotos = GALLERY_PHOTOS.filter(ph => ph.type === 'real' && matchPhoto(ph));
+        const ideaPhotos = GALLERY_PHOTOS.filter(ph => ph.type === 'idea' && matchPhoto(ph));
+        const baList = (cat === 'أعمال منفذة' || cat === 'أفكار ألوان')
+          ? []
+          : state.portfolio.filter(p => cat === 'الكل' || cat === 'قبل وبعد' || p.category === cat);
 
         return `
-          <div class="fade-up space-y-6">
+          <div class="fade-up space-y-8">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">معرض أعمالنا (قبل وبعد)</h1>
-                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">اسحب المؤشر على أي صورة لمقارنة العمل قبل وبعد — ويمكنك رفع صورك الحقيقية مباشرة.</p>
+                <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--ink-primary);">معرض الأعمال وأفكار الألوان</h1>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--ink-secondary);">اضغط على أي صورة لتكبيرها بالحجم الكامل — أو اسحب مؤشر المقارنة في قسم قبل وبعد.</p>
               </div>
               <button type="button" id="openAddWorkBtn" class="btn-primary h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
                 <span>+ إضافة عمل جديد</span>
@@ -1019,41 +1131,108 @@
 
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               ${cats.map(c => `
-                <button type="button" data-pcat="${c}" class="h-9 px-4 rounded-full text-xs font-semibold shrink-0 border transition-colors" style="${state.portfolioCat === c ? 'background:var(--accent); color:#fff; border-color:var(--accent);' : 'background:var(--bg-surface); color:var(--ink-secondary); border-color:var(--border-soft);'}">${c}</button>
+                <button type="button" data-pcat="${c}" class="h-9 px-4 rounded-full text-xs font-semibold shrink-0 border transition-colors" style="${cat === c ? 'background:var(--accent); color:#fff; border-color:var(--accent);' : 'background:var(--bg-surface); color:var(--ink-secondary); border-color:var(--border-soft);'}">${c}</button>
               `).join('')}
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${list.map(p => `
-                <article class="card overflow-hidden flex flex-col">
-                  <div class="ba-container rounded-none" data-ba>
-                    <div class="ba-layer">${p.beforeImg ? `<img src="${p.beforeImg}" alt="قبل"/>` : renderRoomSVG({ room: p.room || 'living', beforeMode: true })}</div>
-                    <div class="ba-layer ba-after">${p.afterImg ? `<img src="${p.afterImg}" alt="بعد"/>` : renderRoomSVG({ room: p.room || 'living', main: p.main || '#EDE4D7', accent: p.accent || '#A95C42', ceiling: p.ceiling || '#FFFFFF', trim: p.trim || '#F4F1EC' })}</div>
-                    <span class="absolute top-2.5 start-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-white pointer-events-none">قبل</span>
-                    <span class="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold text-white pointer-events-none" style="background: var(--accent);">بعد</span>
-                    <div class="ba-handle"><div class="ba-knob" style="width:32px;height:32px;font-size:12px;">↔</div></div>
-                    <input type="range" min="5" max="95" value="50" class="ba-range" aria-label="قبل وبعد" />
-                  </div>
-                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div class="space-y-1.5">
-                      <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="px-2.5 py-0.5 rounded-full font-semibold" style="background: var(--accent-soft); color: var(--accent);">${esc(p.category)}</span>
-                        <span style="color: var(--ink-muted);">${esc(p.area || '')}${p.duration ? ' • ' + esc(p.duration) : ''}</span>
+            ${realPhotos.length ? `
+              <section class="space-y-3.5">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg font-bold" style="color: var(--ink-primary);">من أعمالنا المنفذة</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background: var(--sage);">صور حقيقية</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-5">
+                  ${realPhotos.map(ph => `
+                    <article class="card overflow-hidden flex flex-col card-hover group">
+                      <button type="button" data-lightbox="${esc(ph.id)}" class="relative aspect-[4/3] w-full overflow-hidden block text-start focus:outline-none" style="background: var(--bg-subtle);">
+                        <img src="${ph.src}" alt="${esc(ph.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+                        <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style="background: var(--sage);">عمل منفّذ</span>
+                        <span class="absolute bottom-3 end-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/55 text-white">اضغط للتكبير</span>
+                      </button>
+                      <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="space-y-1">
+                          <span class="text-xs font-semibold" style="color: var(--sage);">${esc(ph.category)}</span>
+                          <h3 class="font-bold text-base" style="color: var(--ink-primary);">${esc(ph.title)}</h3>
+                          <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${esc(ph.desc)}</p>
+                        </div>
+                        <div class="pt-3 border-t flex items-center justify-end" style="border-color: var(--border-soft);">
+                          <button type="button" data-want-style="${esc(ph.title)}" class="text-xs font-bold hover:underline" style="color: var(--accent);">أريد نفس التنفيذ ←</button>
+                        </div>
                       </div>
-                      <h3 class="font-bold text-base" style="color: var(--ink-primary);">${esc(p.title)}</h3>
-                      <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${esc(p.paintSpec || '')}</p>
-                    </div>
-                    <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border-soft);">
-                      <span style="color: var(--ink-muted);">${esc(p.location || state.settings.city)}</span>
-                      <div class="flex items-center gap-2">
-                        <button type="button" data-del-work="${esc(p.id)}" class="font-medium hover:underline" style="color: var(--danger);">حذف</button>
-                        <button type="button" data-want-style="${esc(p.title)}" class="font-bold hover:underline" style="color: var(--accent);">أريد نفس التنفيذ</button>
-                      </div>
-                    </div>
+                    </article>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${ideaPhotos.length ? `
+              <section class="space-y-3.5">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-lg font-bold" style="color: var(--ink-primary);">أفكار وتنسيقات ألوان للاستلهام</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--bg-subtle); color: var(--ink-secondary);">نماذج إلهام</span>
                   </div>
-                </article>
-              `).join('')}
-            </div>
+                  <p class="text-xs" style="color: var(--ink-muted);">اختر التنسيق الذي يناسب بيتك وسننفّذه بدرجات دهان متناسقة — الصور معروضة بعلامتها الأصلية.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                  ${ideaPhotos.map(ph => `
+                    <article class="card overflow-hidden flex flex-col card-hover group">
+                      <button type="button" data-lightbox="${esc(ph.id)}" class="relative aspect-[3/4] w-full overflow-hidden block text-start focus:outline-none" style="background: var(--bg-subtle);">
+                        <img src="${ph.src}" alt="${esc(ph.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+                      </button>
+                      <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                        <h3 class="font-bold text-xs leading-snug" style="color: var(--ink-primary);">${esc(ph.title)}</h3>
+                        <button type="button" data-want-style="${esc(ph.title)}" class="text-[11px] font-bold text-start hover:underline" style="color: var(--accent);">أريد نفس اللون</button>
+                      </div>
+                    </article>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${baList.length ? `
+              <section class="space-y-3.5">
+                <h2 class="text-lg font-bold" style="color: var(--ink-primary);">مقارنة قبل وبعد التنفيذ</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  ${baList.map(p => `
+                    <article class="card overflow-hidden flex flex-col">
+                      <div class="ba-container rounded-none" data-ba>
+                        <div class="ba-layer">${p.beforeImg ? `<img src="${p.beforeImg}" alt="قبل"/>` : renderRoomSVG({ room: p.room || 'living', beforeMode: true })}</div>
+                        <div class="ba-layer ba-after">${p.afterImg ? `<img src="${p.afterImg}" alt="بعد"/>` : renderRoomSVG({ room: p.room || 'living', main: p.main || '#EDE4D7', accent: p.accent || '#A95C42', ceiling: p.ceiling || '#FFFFFF', trim: p.trim || '#F4F1EC' })}</div>
+                        <span class="absolute top-2.5 start-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-white pointer-events-none">قبل</span>
+                        <span class="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold text-white pointer-events-none" style="background: var(--accent);">بعد</span>
+                        <div class="ba-handle"><div class="ba-knob" style="width:32px;height:32px;font-size:12px;">↔</div></div>
+                        <input type="range" min="5" max="95" value="50" class="ba-range" aria-label="قبل وبعد" />
+                      </div>
+                      <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="px-2.5 py-0.5 rounded-full font-semibold" style="background: var(--accent-soft); color: var(--accent);">${esc(p.category)}</span>
+                            <span style="color: var(--ink-muted);">${esc(p.area || '')}${p.duration ? ' • ' + esc(p.duration) : ''}</span>
+                          </div>
+                          <h3 class="font-bold text-base" style="color: var(--ink-primary);">${esc(p.title)}</h3>
+                          <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${esc(p.paintSpec || '')}</p>
+                        </div>
+                        <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border-soft);">
+                          <span style="color: var(--ink-muted);">${esc(p.location || state.settings.city)}</span>
+                          <div class="flex items-center gap-2">
+                            <button type="button" data-del-work="${esc(p.id)}" class="font-medium hover:underline" style="color: var(--danger);">حذف</button>
+                            <button type="button" data-want-style="${esc(p.title)}" class="font-bold hover:underline" style="color: var(--accent);">أريد نفس التنفيذ</button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${!realPhotos.length && !ideaPhotos.length && !baList.length ? `
+              <div class="card p-12 text-center space-y-2">
+                <p class="font-bold text-sm">لا توجد صور في هذا التصنيف حالياً</p>
+                <button type="button" data-pcat="الكل" class="btn-subtle h-9 px-4 rounded-xl text-xs font-semibold">عرض جميع الصور</button>
+              </div>
+            ` : ''}
           </div>
         `;
       }
@@ -1900,6 +2079,42 @@
             const notes = document.getElementById('bkNotes');
             if (notes) notes.value = `أرغب في تنفيذ مشابه لعمل: ${b.dataset.wantStyle}`;
           }, 50);
+        }));
+
+        main.querySelectorAll('[data-lightbox]').forEach(b => b.addEventListener('click', () => {
+          const ph = GALLERY_PHOTOS.find(x => x.id === b.dataset.lightbox);
+          if (!ph) return;
+          const badge = ph.type === 'real' ? 'عمل منفّذ' : 'فكرة لون للاستلهام';
+          const badgeBg = ph.type === 'real' ? 'var(--sage)' : 'var(--ink-primary)';
+          const msg = `السلام عليكم ${state.settings.ownerName}، أعجبتني هذه الصورة من تطبيق ${state.settings.businessName}: ${ph.title} — أود الاستفسار عن تنفيذ مشابه.`;
+          openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:${badgeBg};">${badge} • ${esc(ph.category)}</span>
+                <button type="button" id="closeLbBtn" class="w-8 h-8 rounded-full btn-subtle text-base font-bold">×</button>
+              </div>
+              <div class="rounded-2xl overflow-hidden flex items-center justify-center" style="background:#1A1917;">
+                <img src="${ph.src}" alt="${esc(ph.title)}" class="w-full max-h-[60vh] object-contain" />
+              </div>
+              <div class="space-y-1">
+                <h3 class="font-bold text-base">${esc(ph.title)}</h3>
+                <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${esc(ph.desc)}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <a href="${waUrl(state.settings.phone, msg)}" target="_blank" rel="noopener" class="btn-sage flex-1 h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center">اطلب تنفيذ مشابه عبر واتساب</a>
+                <button type="button" id="lbBookBtn" class="btn-subtle h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold">حجز معاينة</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('closeLbBtn').addEventListener('click', closeModal);
+          document.getElementById('lbBookBtn').addEventListener('click', () => {
+            closeModal();
+            state.customerTab = 'book'; save('lamsa_ctab', 'book'); render(true);
+            setTimeout(() => {
+              const notes = document.getElementById('bkNotes');
+              if (notes) notes.value = `أرغب في تنفيذ مشابه لـ: ${ph.title}`;
+            }, 50);
+          });
         }));
 
         const openAddWorkBtn = document.getElementById('openAddWorkBtn');
